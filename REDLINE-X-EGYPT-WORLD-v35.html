@@ -3496,8 +3496,20 @@ full.onclick=()=>{const d=document.documentElement;
   if(document.fullscreenElement)document.exitFullscreen();
   else if(d.requestFullscreen)d.requestFullscreen().catch(()=>{full.textContent='افتح الملف في Chrome'});
   else full.textContent='افتح الملف في Chrome'};
-ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);\nconst partButtons={};\nfor(const [part,label] of [['doors','الأبواب'],['hood','الكبوت'],['trunk','الشنطة']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const v=carList[carI],state=v.userData.partState||(v.userData.partState={});state[part]=!state[part];v.userData.setPart?.(part,state[part])};partButtons[part]=b;ctrl.appendChild(b)}\nfunction syncPartButtons(){const v=carList[carI];for(const part of Object.keys(partButtons))partButtons[part].style.display=v?.userData.vehicleParts?.[part]?.length?'':'none'}
-const partButtons=[['الأبواب','doors'],['الكبوت','hood'],['الشنطة','trunk']].map(([label,part])=>{let open=false;const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const k=carList[carI],ok=k?.userData?.setPart?.(part,!open);if(ok)open=!open;else b.textContent=label+' · غير متاح'};ctrl.appendChild(b);return b});
+ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);
+const partButtons={};
+for(const [part,label] of [['doors','الأبواب'],['hood','الكبوت'],['trunk','الشنطة']]){
+  let open=false;
+  const b=document.createElement('button');
+  b.textContent=label;
+  b.onclick=()=>{const v=carList[carI],ok=v?.userData?.setPart?.(part,!open);if(ok)open=!open};
+  partButtons[part]=b;
+  ctrl.appendChild(b);
+}
+function syncPartButtons(){
+  const v=carList[carI];
+  for(const part of Object.keys(partButtons))partButtons[part].style.display=v?.userData?.vehicleParts?.[part]?.length?'':'none';
+}
 addEventListener('resize',()=>{for(const k in ctl)ctl[k]=false});
 addEventListener('i18n:change',()=>scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const x of [m.map,m.emissiveMap])if(x&&I18N.isText(x.image))x.needsUpdate=true}));
 $('pUp').innerHTML='<span>بنزين</span>';$('pDown').innerHTML='<span>فرامل</span>';
