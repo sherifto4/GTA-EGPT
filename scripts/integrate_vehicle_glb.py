@@ -117,5 +117,22 @@ replace_once(
 "player wheel animation"
 )
 
+
+replace_once(
+"const spec=()=>SPECS[carI===0?car.kind:carI<3?carI:0];",
+"const spec=()=>SPECS[([0,0,2,2,0,1,2,0,2][carI===0?car.kind:carI]??0)];",
+"vehicle-specific driving specs"
+)
+replace_once(
+"button('غيّر العربية',()=>{ensureAlex();carList[carI].visible=false;carI=(carI+1)%carList.length;carList[carI].visible=true});",
+"button('غيّر العربية',()=>{const count=Math.min(9,carList.length);carList[carI].visible=false;carI=(carI+1)%count;car.kind=carI;carList[carI].visible=true});",
+"nine-car garage selector"
+)
+replace_once(
+"if(FLEET)for(const f of FLEET)f.m.visible=false;",
+"if(FLEET){for(const p of PAINTS)p.envMapIntensity=night?.35:1.4;\n   for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);\n    f.m.visible=driving?Math.hypot(c.x-player.x,c.z-player.z)<220:sph.r<2000}}",
+"keep enterable fleet visible"
+)
+
 path.write_text(source, encoding="utf-8")
 print("Integrated nine GLB player vehicles and traffic fleet.")
