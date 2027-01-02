@@ -17,13 +17,13 @@ Edit only its manifest entry:
 1. Put the new `.glb` file in this directory.
 2. Add one entry to `vehicle-manifest.json` with a unique `id`, filename, class, unused stable `slot`, target length, enabled flag, and roles.
 3. Keep the existing slots unchanged.
-4. The player loader and traffic model manager read the same manifest. Do not add model filenames to the main HTML or vehicle manager.
+4. The player loader embedded in the main HTML and the standalone traffic model manager currently read the same manifest. This is a shared catalogue, but the player loader has not yet been extracted into a common model service. Do not add new hard-coded vehicle catalogues.
 
 ## Separation rules
 
 - City files describe roads, lanes, spawn regions, and traffic routes. They must not own or embed vehicle models.
 - The vehicle registry describes available models and their metadata.
 - The vehicle manager loads and instances models independently of any city.
-- Physics profiles will be attached to each manifest entry in the vehicle-physics phase; city expansion must not require changing vehicle assets or model loading.
+- Physics profiles will be attached to each manifest entry (or a dedicated shared profile registry) in the vehicle-physics phase. The current player and AI still have separate non-physical movement controllers; the shared physics engine is not implemented yet. City expansion must not require changing vehicle assets or model loading.
 
 The runtime uses real GLB assets only. No procedural replacement vehicle is provided when a GLB is unavailable; failed assets are logged rather than silently replaced.
