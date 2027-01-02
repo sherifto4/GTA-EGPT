@@ -71,6 +71,8 @@ Main goals of the current architecture:
 
   tests/vehicle-physics.test.js
     Node unit tests for profile coverage, acceleration, braking, steering, and finite state.
+  tests/city-registry.test.js
+    Node tests for manifest registration and dispatch to the external Egypt road provider.
 
   redline-vehicle-models.js
     Standalone GLB model loader/instance renderer for traffic.
@@ -249,7 +251,7 @@ This is a responsibility map. Verify exact runtime call order in the main HTML b
 - A city must not embed or duplicate GLB vehicle files.
 - The vehicle registry is global and independent of any one city.
 - A new vehicle should not require editing city files; its model metadata belongs in the manifest.
-- The city registry and Egypt-world traffic road provider are now external files.
+- The city registry and Egypt-world traffic road provider are now external files and are exercised by automated unit tests.
 - The current city manifest has one composite egypt-world entry; Cairo/Nile/desert/Mega
   road assembly still receives runtime world context from the main HTML.
 - City geometry, Alexandria road/world construction, spawn/mission definitions, and some
@@ -397,6 +399,7 @@ Files inspected on vehicle-glb-assets:
 - .github/workflows/vehicle-glb-integration.yml
 - .github/workflows/pages.yml
 - .github/workflows/architecture-validation.yml
+- tests/city-registry.test.js
 - redline-city-registry.js
 - cities/egypt/roads.js
 - assets/cities/city-manifest.json
@@ -426,8 +429,8 @@ This audit is a source-code inspection, not a runtime gameplay test.
 ------------------------------------
 Documented branch: vehicle-glb-assets
 The vehicle integration workflow run inspected on 2027-01-02 completed successfully,
-including its JavaScript/manifest/GLB validation and integration commit. The newer
-architecture-validation workflow has been added; its run result must be checked separately.
+including its JavaScript/manifest/GLB validation and integration commit. Architecture-validation
+workflow run #9 passed its full job. GitHub Pages remains a separate failing workflow (run #55);
 
 The main branch was not modified by the vehicle-registry work documented here.
 The Pages deployment status must be checked independently; a previous Pages workflow
