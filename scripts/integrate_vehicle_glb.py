@@ -108,8 +108,8 @@ new_loader = r'''async function loadCairoCars(){
 '''
 source = source[:start] + new_loader + source[end:]
 replace_once(
-"const m=new THREE.MeshPhysicalMaterial({map:old.map,normalMap:old.normalMap,metalness:.45,roughness:.28,\\n    clearcoat:1,clearcoatRoughness:.03,envMap:carEnv,envMapIntensity:1.4});",
-"const m=new THREE.MeshPhysicalMaterial().copy(old);\\n  m.metalness=old.metalness??.45;m.roughness=old.roughness??.28;\\n  m.clearcoat=1;m.clearcoatRoughness=.03;m.envMap=carEnv;m.envMapIntensity=1.4;",
+"const m=new THREE.MeshPhysicalMaterial({map:old.map,normalMap:old.normalMap,metalness:.45,roughness:.28,\n    clearcoat:1,clearcoatRoughness:.03,envMap:carEnv,envMapIntensity:1.4});",
+"const m=new THREE.MeshPhysicalMaterial().copy(old);\n  m.metalness=old.metalness??.45;m.roughness=old.roughness??.28;\n  m.clearcoat=1;m.clearcoatRoughness=.03;m.envMap=carEnv;m.envMapIntensity=1.4;",
 "preserve original GLB material colors and maps"
 )
 
