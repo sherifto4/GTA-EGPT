@@ -36,7 +36,7 @@ test('gameplay renderers consume the shared wheel rig instead of speed-independe
  const html=await readFile(new URL('../REDLINE-X-EGYPT-WORLD-v35.html',import.meta.url),'utf8');
  const manager=await readFile(new URL('../redline-vehicle-models.js',import.meta.url),'utf8');
  assert.ok(html.includes("./redline-wheel-system.js"));
- assert.ok((html.match(/updateWheelRig\\(/g)||[]).length>=3,'player, Cairo fleet and Alexandria traffic should use the shared wheel rig');
+ assert.ok((html.match(/updateWheelRig\(/g)||[]).length>=3,'player, Cairo fleet and Alexandria traffic should use the shared wheel rig');
  assert.ok(manager.includes('updateWheelRig(v.wheelRig'));
  assert.ok(!html.includes('player.speed*dt/.46'),'legacy fixed-radius player wheel animation remains');
  assert.ok(!html.includes('Math.max(0,c.v||0)*dt/.46'),'legacy one-way traffic wheel animation remains');
