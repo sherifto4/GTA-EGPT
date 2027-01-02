@@ -1,0 +1,59 @@
+name: Validate modular architecture and vehicle physics core
+on:
+  push:
+    branches: [vehicle-glb-assets]
+    paths:
+      - 'REDLINE-X-EGYPT-WORLD-v35.html'
+      - 'redline-city-registry.js'
+      - 'cities/**'
+      - 'assets/cities/**'
+      - 'redline-vehicle-physics.js'
+      - 'assets/vehicles/physics-profiles.json'
+      - 'assets/vehicles/vehicle-manifest.json'
+      - 'tests/**'
+      - '.github/workflows/architecture-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: vehicle-glb-assets
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check standalone JavaScript modules
+        run: |
+          node --check redline-city-registry.js
+          node --check cities/egypt/roads.js
+          node --experimental-default-type=module --check redline-vehicle-physics.js
+      - name: Run vehicle physics unit tests
+        run: node --experimental-default-type=module --test tests/vehicle-physics.test.js
+      - name: Validate city and vehicle manifests
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
+          const cities = read('assets/cities/city-manifest.json');
+          const vehicles = read('assets/vehicles/vehicle-manifest.json');
+          const physics = read('assets/vehicles/physics-profiles.json');
+          assert.ok(cities.sourceOfTruth && Array.isArray(cities.cities));
+          assert.equal(new Set(cities.cities.map(c => c.id)).size, cities.cities.length);
+          for (const city of cities.cities) {
+            assert.ok(city.id && city.roadsModule);
+            assert.ok(fs.existsSync(city.roadsModule.replace(/^\.\//, '')));
+          }
+          const enabled = vehicles.vehicles.filter(v => v.enabled !== false);
+          const profiles = new Map(physics.vehicles.map(v => [v.id, v]));
+          assert.equal(profiles.size, physics.vehicles.length, 'duplicate physics profile IDs');
+          for (const vehicle of enabled) assert.ok(profiles.has(vehicle.id), 'missing physics profile: ' + vehicle.id);
+          for (const profile of physics.vehicles) assert.ok(enabled.some(v => v.id === profile.id), 'orphan physics profile: ' + profile.id);
+          const html = fs.readFileSync('REDLINE-X-EGYPT-WORLD-v35.html', 'utf8');
+          assert.ok(html.includes("cityRegistry.buildRoads('egypt-world'"), 'main HTML is not using the city registry');
+          assert.ok(html.includes("assets/cities/city-manifest.json"), 'main HTML is not loading the city manifest');
+          console.log('City registry, road module and ' + enabled.length + ' vehicle physics profiles validated.');
+          NODE
