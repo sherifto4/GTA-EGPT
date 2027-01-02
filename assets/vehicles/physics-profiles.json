@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "units": "SI",
+  "sourceOfTruth": true,
+  "vehicles": [
+    {
+      "id": "champagne-grand-coupe",
+      "massKg": 1580,
+      "maxEngineForceN": 7600,
+      "maxBrakeForceN": 12500,
+      "maxSteerAngleRad": 0.52,
+      "frontCorneringStiffnessNPerRad": 118000,
+      "rearCorneringStiffnessNPerRad": 132000,
+      "wheelbaseM": 2.62,
+      "trackWidthM": 1.58,
+      "rollingResistance": 0.31,
+      "dragCoefficient": 0.31,
+      "wheelRadiusM": 2.18,
+      "frontalAreaM2": 0.29,
+      "tireFriction": 1,
+      "suspension": {
+        "travelM": 0.18,
+        "springNPerM": 38000,
+        "damperNsPerM": 4200
+      }
+    },
+    {
+      "id": "silver-long-tail",
+      "massKg": 1710,
+      "maxEngineForceN": 8200,
+      "maxBrakeForceN": 13800,
+      "maxSteerAngleRad": 0.49,
+      "frontCorneringStiffnessNPerRad": 126000,
+      "rearCorneringStiffnessNPerRad": 140000,
+      "wheelbaseM": 2.72,
+      "trackWidthM": 1.62,
+      "rollingResistance": 0.3,
+      "dragCoefficient": 0.31,
+      "wheelRadiusM": 2.22,
+      "frontalAreaM2": 0.3,
+      "tireFriction": 1,
+      "suspension": {
+        "travelM": 0.18,
+        "springNPerM": 38000,
+        "damperNsPerM": 4200
+      }
+    },
+    {
+      "id": "orange-track-special",
+      "massKg": 1420,
+      "maxEngineForceN": 9800,
+      "maxBrakeForceN": 15500,
+      "maxSteerAngleRad": 0.58,
+      "frontCorneringStiffnessNPerRad": 145000,
+      "rearCorneringStiffnessNPerRad": 152000,
+      "wheelbaseM": 2.55,
+      "trackWidthM": 1.6,
+      "rollingResistance": 0.32,
+      "dragCoefficient": 0.31,
+      "wheelRadiusM": 2.08,
+      "frontalAreaM2": 0.3,
+      "tireFriction": 1,
+      "suspension": {
+        "travelM": 0.18,
+        "springNPerM": 38000,
+        "damperNsPerM": 4200
+      }
+    },
+    {
+      "id": "slate-shark-supercar",
+      "massKg": 1490,
+      "maxEngineForceN": 9400,
+      "maxBrakeForceN": 15000,
+      "maxSteerAngleRad": 0.56,
+      "frontCorneringStiffnessNPerRad": 138000,
+      "rearCorneringStiffnessNPerRad": 148000,
+      "wheelbaseM": 2.58,
+      "trackWidthM": 1.6,
+      "rollingResistance": 0.31,
+      "dragCoefficient": 0.31,
+      "wheelRadiusM": 2.12,
+      "frontalAreaM2": 0.3,
+      "tireFriction": 1,
+      "suspension": {
+        "travelM": 0.18,
+        "springNPerM": 38000,
+        "damperNsPerM": 4200
+      }
+    },
+    {
+      "id": "steel-blue-fastback",
+      "massKg": 1650,
+      "maxEngineForceN": 7900,
+      "maxBrakeForceN": 13000,
+      "maxSteerAngleRad": 0.5,
+      "frontCorneringStiffnessNPerRad": 120000,
+      "rearCorneringStiffnessNPerRad": 132000,
+      "wheelbaseM": 2.68,
+      "trackWidthM": 1.59,
+      "rollingResistance": 0.3,
+      "dragCoefficient": 0.31,
+      "wheelRadiusM": 2.16,
+      "frontalAreaM2": 0.3,
+      "tireFriction": 1,
+      "suspension": {
+        "travelM": 0.18,
+        "springNPerM": 38000,
+        "damperNsPerM": 4200
+      }
+    },
+    {
+      "id": "city-taxi",
+      "massKg": 1540,
+      "maxEngineForceN": 6500,
+      "maxBrakeForceN": 14200,
+      "maxSteerAngleRad": 0.48,
+      "frontCorneringStiffnessNPerRad": 104000,
+      "rearCorneringStiffnessNPerRad": 118000,
+      "wheelbaseM": 2.65,
+      "trackWidthM": 1.57,
+      "rollingResistance": 0.32,
+      "dragCoefficient": 0.31,
+      "wheelRadiusM": 2.08,
+      "frontalAreaM2": 0.31,
+      "tireFriction": 1,
+      "suspension": {
+        "travelM": 0.18,
+        "springNPerM": 38000,
+        "damperNsPerM": 4200
+      }
+    },
+    {
+      "id": "school-bus",
+      "massKg": 11200,
+      "maxEngineForceN": 18500,
+      "maxBrakeForceN": 52000,
+      "maxSteerAngleRad": 0.34,
+      "frontCorneringStiffnessNPerRad": 260000,
+      "rearCorneringStiffnessNPerRad": 300000,
+      "wheelbaseM": 5.15,
+      "trackWidthM": 2.08,
+      "rollingResistance": 0.72,
+      "dragCoefficient": 0.31,
+      "wheelRadiusM": 2.5,
+      "frontalAreaM2": 0.47,
+      "tireFriction": 1,
+      "suspension": {
+        "travelM": 0.18,
+        "springNPerM": 38000,
+        "damperNsPerM": 4200
+      }
+    },
+    {
+      "id": "fire-engine",
+      "massKg": 8200,
+      "maxEngineForceN": 24000,
+      "maxBrakeForceN": 46000,
+      "maxSteerAngleRad": 0.36,
+      "frontCorneringStiffnessNPerRad": 245000,
+      "rearCorneringStiffnessNPerRad": 280000,
+      "wheelbaseM": 4.35,
+      "trackWidthM": 2.02,
+      "rollingResistance": 0.68,
+      "dragCoefficient": 0.31,
+      "wheelRadiusM": 2.42,
+      "frontalAreaM2": 0.45,
+      "tireFriction": 1,
+      "suspension": {
+        "travelM": 0.18,
+        "springNPerM": 38000,
+        "damperNsPerM": 4200
+      }
+    },
+    {
+      "id": "police-pursuit-saloon",
+      "massKg": 1680,
+      "maxEngineForceN": 9000,
+      "maxBrakeForceN": 14500,
+      "maxSteerAngleRad": 0.54,
+      "frontCorneringStiffnessNPerRad": 132000,
+      "rearCorneringStiffnessNPerRad": 142000,
+      "wheelbaseM": 2.68,
+      "trackWidthM": 1.6,
+      "rollingResistance": 0.3,
+      "dragCoefficient": 0.31,
+      "wheelRadiusM": 2.15,
+      "frontalAreaM2": 0.3,
+      "tireFriction": 1,
+      "suspension": {
+        "travelM": 0.18,
+        "springNPerM": 38000,
+        "damperNsPerM": 4200
+      }
+    }
+  ]
+}
