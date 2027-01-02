@@ -52,7 +52,7 @@ jobs:
           print(f"Syntax-checked {checked} inline script blocks.")
           PY
       - name: Run vehicle physics unit tests
-        run: node --experimental-default-type=module --test tests/vehicle-physics.test.js
+        run: node --experimental-default-type=module --test tests/*.test.js
       - name: Validate city and vehicle manifests
         run: |
           node --input-type=module <<'NODE'
