@@ -115,3 +115,39 @@ node --experimental-default-type=module --test tests/*.test.js
 ```
 
 This report does not claim that player or traffic movement uses the shared physics solver. It does not certify wheel rotation, steering, suspension, collisions, or in-game handling.
+
+
+## 7. Runtime wheel-node inventory and rig convention (2027-01-02)
+
+The GLB JSON chunks were retrieved and the primary-scene node names/transforms were inspected for all nine files. The runtime rig selects the base visual wheel nodes below and deliberately ignores their duplicated LOD1/LOD2 variants and COL collision nodes.
+
+| Vehicle | Primary visual wheel nodes | Steering axle |
+|---|---|---|
+| school-bus | `Wheel_Front_L`, `Wheel_Front_R`, `Wheel_Rear_L`, `Wheel_Rear_R` | Front pair |
+| fire-engine | `Wheel_1_Left`, `Wheel_1_Right`, `Wheel_2_Left`, `Wheel_2_Right`, `Wheel_3_Left`, `Wheel_3_Right` | Forward-most axle, Wheel_1 |
+| police-pursuit-saloon | `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR` | FL/FR |
+| city-taxi | `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR` | FL/FR |
+| champagne-grand-coupe | `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR` | FL/FR |
+| silver-long-tail | `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR` | FL/FR |
+| orange-track-special | `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR` | FL/FR |
+| slate-shark-supercar | `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR` | FL/FR |
+| steel-blue-fastback | `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR` | FL/FR |
+
+Rig implementation:
+- The inspected base wheel nodes use local X as the spin/axle axis. Right-side wheel nodes are rotated 180 degrees about local Y in the GLB transform hierarchy, so their local spin sign is reversed relative to the left side. The rig accounts for this using the wheel's world axle direction relative to the vehicle's +X axis.
+- Steering is applied to a new parent pivot around local Y. The wheel node itself spins around local X. The vehicle body is not used as a wheel pivot.
+- The runtime pivot is located at the named wheel node's transform origin. This is a source-hierarchy pivot assumption, not a separately verified tyre-centre measurement.
+- Runtime wheel radius is derived from each scaled visual wheel node's world-space bounds (largest radial dimension divided by two). It is no longer the fixed `0.175`/ `0.309` animation constant. The profile ledger values above remain provisional and are not overwritten by this runtime visual estimate.
+- The fire engine's six visual wheel nodes are retained. Both rear axles are treated as non-steering rear wheels; suspension probe mapping shares the corresponding rear left/right sample.
+- LOD1/LOD2 and collision nodes are excluded to prevent duplicate overlapping wheels from being animated as separate visible tyres.
+
+Integration status:
+- Shared wheel rig module: `redline-wheel-system.js`.
+- Traffic model integration: `redline-vehicle-models.js`.
+- Player, Cairo fleet and Alexandria traffic integration: `REDLINE-X-EGYPT-WORLD-v35.html`.
+- Reproducible integration script: `scripts/integrate_vehicle_glb.py`.
+- Unit/regression tests: `tests/vehicle-wheel-system.test.js` and the expanded `tests/vehicle-assets.test.js`.
+
+Known verification boundary:
+- Source inspection and automated tests can confirm node inventory and signed spin mathematics, but they cannot prove correct visual wheel pivots, steering direction, ground contact, suspension appearance, or absence of mesh clipping in a running browser.
+- The browser/Android drive tests for all nine models and Redmi 12C performance test remain pending. This implementation must remain marked visual-test-pending until those checks are performed.
