@@ -156,6 +156,26 @@ function syncPartButtons(){
 source = source[:control_start] + clean_controls + source[control_end:]
 
 replace_once(
+"ALEX=r.value;ALEX.city.rotation.y=ROT;",
+"ALEX=r.value;if(window.REDLINE_APPLY_ALEX)window.REDLINE_APPLY_ALEX(ALEX);ALEX.city.rotation.y=ROT;",
+"apply GLB models when Alexandria city is created"
+)
+replace_once(
+"console.info('[REDLINE] Loaded all '+models.length+' player GLB vehicles');",
+"window.REDLINE_APPLY_ALEX=city=>{for(let i=0;i<city.traffic.length;i++){const t=city.traffic[i],m=t.m;m.clear();m.add(models[(i+5)%models.length].clone(true));decorateVehicle(m)}};if(ALEX)window.REDLINE_APPLY_ALEX(ALEX);\\n  console.info('[REDLINE] Loaded all '+models.length+' player GLB vehicles');",
+"replace Alexandria traffic with GLB models"
+)
+replace_once(
+"ALEX.place(t);\\n    t.m.visible=",
+"ALEX.place(t);for(const w of t.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.abs(t.speed||0)*dt/.46}\\n    t.m.visible=",
+"animate Alexandria GLB traffic wheels"
+)
+replace_once(
+"if(ALEX)for(const t of ALEX.traffic)t.m.visible=false;",
+"/* Alexandria traffic remains visible with its GLB replacements. */",
+"keep Alexandria GLB traffic visible"
+)
+replace_once(
 "near=findCar();enter.style.display=near?'block':'none'}",
 "near=findCar();enter.style.display=near?'block':'none';syncPartButtons()}",
 "show controls only for available GLB parts"
