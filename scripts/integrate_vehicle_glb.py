@@ -144,8 +144,8 @@ replace_once(
 "parked vehicle ground profile"
 )
 replace_once(
+"for(const w of k.userData.wheels||[])w.rotation.x+=player.speed*dt/.46;",
 "updateWheelRig(k.userData.wheelRig,{speed:player.speed,steer:car.steer,dt,wheelTravel:gPlayer.travel||null});",
-"for(const w of k.userData.wheelParts||[]){w.node.rotation.x+=player.speed*dt/.46;if(w.front)w.node.rotation.y=car.steer*.48;}",
 "player wheel animation"
 )
 
