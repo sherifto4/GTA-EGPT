@@ -37,9 +37,41 @@
         "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
         "centerOfGravity": {
           "status": "unavailable",
+          "confidence": "not-applicable",
           "reason": "GLB does not encode verified mass distribution"
         },
-        "measurementStatus": "geometry-derived; frontal area is an upper bound"
+        "measurementStatus": "mixed: geometry-derived AABB dimensions; wheelbase, tracks and wheel radius are provisional estimates; frontal area is an AABB upper bound",
+        "boundsMethod": "transformed POSITION accessor min/max bounding-box corners through primary-scene node hierarchy; conservative world AABB, not exact transformed vertex extrema",
+        "wheelbaseMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 2.84,
+          "reason": "No complete axle-centre extraction and independent visual verification recorded yet"
+        },
+        "trackMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "frontM": 1.701,
+          "rearM": 1.647,
+          "reason": "Values are provisional; named wheel-node axle-centre positions have not been fully documented for this model"
+        },
+        "wheelRadiusMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 0.175,
+          "reason": "No reproducible wheel-mesh radial-bound calculation has been recorded for this profile"
+        },
+        "dimensionsMeasurement": {
+          "status": "geometry-derived-AABB",
+          "confidence": "medium",
+          "reason": "Derived from POSITION accessor bounds and transformed node hierarchy; conservative AABB method can overestimate rotated geometry"
+        },
+        "frontalAreaMeasurement": {
+          "status": "estimated-upper-bound",
+          "confidence": "medium",
+          "valueM2": 2.8717,
+          "reason": "AABB width multiplied by AABB height; not a projected mesh silhouette"
+        }
       }
     },
     {
@@ -76,9 +108,41 @@
         "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
         "centerOfGravity": {
           "status": "unavailable",
+          "confidence": "not-applicable",
           "reason": "GLB does not encode verified mass distribution"
         },
-        "measurementStatus": "geometry-derived; frontal area is an upper bound"
+        "measurementStatus": "mixed: geometry-derived AABB dimensions; wheelbase, tracks and wheel radius are provisional estimates; frontal area is an AABB upper bound",
+        "boundsMethod": "transformed POSITION accessor min/max bounding-box corners through primary-scene node hierarchy; conservative world AABB, not exact transformed vertex extrema",
+        "wheelbaseMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 2.64,
+          "reason": "No complete axle-centre extraction and independent visual verification recorded yet"
+        },
+        "trackMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "frontM": 1.631,
+          "rearM": 1.627,
+          "reason": "Values are provisional; named wheel-node axle-centre positions have not been fully documented for this model"
+        },
+        "wheelRadiusMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 0.175,
+          "reason": "No reproducible wheel-mesh radial-bound calculation has been recorded for this profile"
+        },
+        "dimensionsMeasurement": {
+          "status": "geometry-derived-AABB",
+          "confidence": "medium",
+          "reason": "Derived from POSITION accessor bounds and transformed node hierarchy; conservative AABB method can overestimate rotated geometry"
+        },
+        "frontalAreaMeasurement": {
+          "status": "estimated-upper-bound",
+          "confidence": "medium",
+          "valueM2": 2.4497,
+          "reason": "AABB width multiplied by AABB height; not a projected mesh silhouette"
+        }
       }
     },
     {
@@ -115,9 +179,41 @@
         "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
         "centerOfGravity": {
           "status": "unavailable",
+          "confidence": "not-applicable",
           "reason": "GLB does not encode verified mass distribution"
         },
-        "measurementStatus": "geometry-derived; frontal area is an upper bound"
+        "measurementStatus": "mixed: geometry-derived AABB dimensions; wheelbase, tracks and wheel radius are provisional estimates; frontal area is an AABB upper bound",
+        "boundsMethod": "transformed POSITION accessor min/max bounding-box corners through primary-scene node hierarchy; conservative world AABB, not exact transformed vertex extrema",
+        "wheelbaseMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 2.64,
+          "reason": "No complete axle-centre extraction and independent visual verification recorded yet"
+        },
+        "trackMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "frontM": 1.741,
+          "rearM": 1.707,
+          "reason": "Values are provisional; named wheel-node axle-centre positions have not been fully documented for this model"
+        },
+        "wheelRadiusMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 0.175,
+          "reason": "No reproducible wheel-mesh radial-bound calculation has been recorded for this profile"
+        },
+        "dimensionsMeasurement": {
+          "status": "geometry-derived-AABB",
+          "confidence": "medium",
+          "reason": "Derived from POSITION accessor bounds and transformed node hierarchy; conservative AABB method can overestimate rotated geometry"
+        },
+        "frontalAreaMeasurement": {
+          "status": "estimated-upper-bound",
+          "confidence": "medium",
+          "valueM2": 2.7435,
+          "reason": "AABB width multiplied by AABB height; not a projected mesh silhouette"
+        }
       }
     },
     {
@@ -154,9 +250,41 @@
         "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
         "centerOfGravity": {
           "status": "unavailable",
+          "confidence": "not-applicable",
           "reason": "GLB does not encode verified mass distribution"
         },
-        "measurementStatus": "geometry-derived; frontal area is an upper bound"
+        "measurementStatus": "mixed: geometry-derived AABB dimensions; wheelbase, tracks and wheel radius are provisional estimates; frontal area is an AABB upper bound",
+        "boundsMethod": "transformed POSITION accessor min/max bounding-box corners through primary-scene node hierarchy; conservative world AABB, not exact transformed vertex extrema",
+        "wheelbaseMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 2.64,
+          "reason": "No complete axle-centre extraction and independent visual verification recorded yet"
+        },
+        "trackMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "frontM": 1.631,
+          "rearM": 1.667,
+          "reason": "Values are provisional; named wheel-node axle-centre positions have not been fully documented for this model"
+        },
+        "wheelRadiusMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 0.175,
+          "reason": "No reproducible wheel-mesh radial-bound calculation has been recorded for this profile"
+        },
+        "dimensionsMeasurement": {
+          "status": "geometry-derived-AABB",
+          "confidence": "medium",
+          "reason": "Derived from POSITION accessor bounds and transformed node hierarchy; conservative AABB method can overestimate rotated geometry"
+        },
+        "frontalAreaMeasurement": {
+          "status": "estimated-upper-bound",
+          "confidence": "medium",
+          "valueM2": 2.5972,
+          "reason": "AABB width multiplied by AABB height; not a projected mesh silhouette"
+        }
       }
     },
     {
@@ -193,9 +321,41 @@
         "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
         "centerOfGravity": {
           "status": "unavailable",
+          "confidence": "not-applicable",
           "reason": "GLB does not encode verified mass distribution"
         },
-        "measurementStatus": "geometry-derived; frontal area is an upper bound"
+        "measurementStatus": "mixed: geometry-derived AABB dimensions; wheelbase, tracks and wheel radius are provisional estimates; frontal area is an AABB upper bound",
+        "boundsMethod": "transformed POSITION accessor min/max bounding-box corners through primary-scene node hierarchy; conservative world AABB, not exact transformed vertex extrema",
+        "wheelbaseMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 2.74,
+          "reason": "No complete axle-centre extraction and independent visual verification recorded yet"
+        },
+        "trackMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "frontM": 1.661,
+          "rearM": 1.727,
+          "reason": "Values are provisional; named wheel-node axle-centre positions have not been fully documented for this model"
+        },
+        "wheelRadiusMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 0.175,
+          "reason": "No reproducible wheel-mesh radial-bound calculation has been recorded for this profile"
+        },
+        "dimensionsMeasurement": {
+          "status": "geometry-derived-AABB",
+          "confidence": "medium",
+          "reason": "Derived from POSITION accessor bounds and transformed node hierarchy; conservative AABB method can overestimate rotated geometry"
+        },
+        "frontalAreaMeasurement": {
+          "status": "estimated-upper-bound",
+          "confidence": "medium",
+          "valueM2": 2.7947,
+          "reason": "AABB width multiplied by AABB height; not a projected mesh silhouette"
+        }
       }
     },
     {
@@ -232,9 +392,41 @@
         "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
         "centerOfGravity": {
           "status": "unavailable",
+          "confidence": "not-applicable",
           "reason": "GLB does not encode verified mass distribution"
         },
-        "measurementStatus": "geometry-derived; frontal area is an upper bound"
+        "measurementStatus": "mixed: geometry-derived AABB dimensions; wheelbase, tracks and wheel radius are provisional estimates; frontal area is an AABB upper bound",
+        "boundsMethod": "transformed POSITION accessor min/max bounding-box corners through primary-scene node hierarchy; conservative world AABB, not exact transformed vertex extrema",
+        "wheelbaseMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 2.86,
+          "reason": "No complete axle-centre extraction and independent visual verification recorded yet"
+        },
+        "trackMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "frontM": 1.6,
+          "rearM": 1.6,
+          "reason": "Values are provisional; named wheel-node axle-centre positions have not been fully documented for this model"
+        },
+        "wheelRadiusMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 0.175,
+          "reason": "No reproducible wheel-mesh radial-bound calculation has been recorded for this profile"
+        },
+        "dimensionsMeasurement": {
+          "status": "geometry-derived-AABB",
+          "confidence": "medium",
+          "reason": "Derived from POSITION accessor bounds and transformed node hierarchy; conservative AABB method can overestimate rotated geometry"
+        },
+        "frontalAreaMeasurement": {
+          "status": "estimated-upper-bound",
+          "confidence": "medium",
+          "valueM2": 3.4108,
+          "reason": "AABB width multiplied by AABB height; not a projected mesh silhouette"
+        }
       }
     },
     {
@@ -271,9 +463,41 @@
         "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
         "centerOfGravity": {
           "status": "unavailable",
+          "confidence": "not-applicable",
           "reason": "GLB does not encode verified mass distribution"
         },
-        "measurementStatus": "geometry-derived; frontal area is an upper bound"
+        "measurementStatus": "mixed: geometry-derived AABB dimensions; wheelbase, tracks and wheel radius are provisional estimates; frontal area is an AABB upper bound",
+        "boundsMethod": "transformed POSITION accessor min/max bounding-box corners through primary-scene node hierarchy; conservative world AABB, not exact transformed vertex extrema",
+        "wheelbaseMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 5.82,
+          "reason": "No complete axle-centre extraction and independent visual verification recorded yet"
+        },
+        "trackMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "frontM": 2,
+          "rearM": 2.06,
+          "reason": "Values are provisional; named wheel-node axle-centre positions have not been fully documented for this model"
+        },
+        "wheelRadiusMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 0.309,
+          "reason": "No reproducible wheel-mesh radial-bound calculation has been recorded for this profile"
+        },
+        "dimensionsMeasurement": {
+          "status": "geometry-derived-AABB",
+          "confidence": "medium",
+          "reason": "Derived from POSITION accessor bounds and transformed node hierarchy; conservative AABB method can overestimate rotated geometry"
+        },
+        "frontalAreaMeasurement": {
+          "status": "estimated-upper-bound",
+          "confidence": "medium",
+          "valueM2": 9.5426,
+          "reason": "AABB width multiplied by AABB height; not a projected mesh silhouette"
+        }
       }
     },
     {
@@ -310,9 +534,41 @@
         "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
         "centerOfGravity": {
           "status": "unavailable",
+          "confidence": "not-applicable",
           "reason": "GLB does not encode verified mass distribution"
         },
-        "measurementStatus": "geometry-derived; frontal area is an upper bound"
+        "measurementStatus": "mixed: geometry-derived AABB dimensions; wheelbase, tracks and wheel radius are provisional estimates; frontal area is an AABB upper bound",
+        "boundsMethod": "transformed POSITION accessor min/max bounding-box corners through primary-scene node hierarchy; conservative world AABB, not exact transformed vertex extrema",
+        "wheelbaseMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 6.725,
+          "reason": "No complete axle-centre extraction and independent visual verification recorded yet"
+        },
+        "trackMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "frontM": 2.19,
+          "rearM": 2.19,
+          "reason": "Values are provisional; named wheel-node axle-centre positions have not been fully documented for this model"
+        },
+        "wheelRadiusMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 0.309,
+          "reason": "No reproducible wheel-mesh radial-bound calculation has been recorded for this profile"
+        },
+        "dimensionsMeasurement": {
+          "status": "geometry-derived-AABB",
+          "confidence": "medium",
+          "reason": "Derived from POSITION accessor bounds and transformed node hierarchy; conservative AABB method can overestimate rotated geometry"
+        },
+        "frontalAreaMeasurement": {
+          "status": "estimated-upper-bound",
+          "confidence": "medium",
+          "valueM2": 14.7495,
+          "reason": "AABB width multiplied by AABB height; not a projected mesh silhouette"
+        }
       }
     },
     {
@@ -349,9 +605,41 @@
         "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
         "centerOfGravity": {
           "status": "unavailable",
+          "confidence": "not-applicable",
           "reason": "GLB does not encode verified mass distribution"
         },
-        "measurementStatus": "geometry-derived; frontal area is an upper bound"
+        "measurementStatus": "mixed: geometry-derived AABB dimensions; wheelbase, tracks and wheel radius are provisional estimates; frontal area is an AABB upper bound",
+        "boundsMethod": "transformed POSITION accessor min/max bounding-box corners through primary-scene node hierarchy; conservative world AABB, not exact transformed vertex extrema",
+        "wheelbaseMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 2.98,
+          "reason": "No complete axle-centre extraction and independent visual verification recorded yet"
+        },
+        "trackMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "frontM": 1.6,
+          "rearM": 1.6,
+          "reason": "Values are provisional; named wheel-node axle-centre positions have not been fully documented for this model"
+        },
+        "wheelRadiusMeasurement": {
+          "status": "estimated-unverified",
+          "confidence": "low",
+          "valueM": 0.175,
+          "reason": "No reproducible wheel-mesh radial-bound calculation has been recorded for this profile"
+        },
+        "dimensionsMeasurement": {
+          "status": "geometry-derived-AABB",
+          "confidence": "medium",
+          "reason": "Derived from POSITION accessor bounds and transformed node hierarchy; conservative AABB method can overestimate rotated geometry"
+        },
+        "frontalAreaMeasurement": {
+          "status": "estimated-upper-bound",
+          "confidence": "medium",
+          "valueM2": 4.0844,
+          "reason": "AABB width multiplied by AABB height; not a projected mesh silhouette"
+        }
       }
     }
   ]
