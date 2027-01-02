@@ -34,7 +34,7 @@ jobs:
           from pathlib import Path
 
           html = Path("REDLINE-X-EGYPT-WORLD-v35.html").read_text(encoding="utf-8")
-          blocks = re.findall(r'<script(?P<attrs>[^>]*)>(?P<code>[\\s\\S]*?)</script>', html, flags=re.I)
+          blocks = re.findall(r'<script([^>]*)>(.*?)</script>', html, flags=re.I | re.S)
           inline = [(attrs, code) for attrs, code in blocks if code.strip() and "importmap" not in attrs.lower()]
           if not inline:
               raise SystemExit("No inline JavaScript blocks found")
