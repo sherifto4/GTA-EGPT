@@ -1,8 +1,9 @@
 /* REDLINE-X vehicle asset registry. The manifest is the only vehicle catalogue. */
+import {createWheelRig,updateWheelRig} from './redline-wheel-system.js';
 export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22,manifestUrl=new URL('./assets/vehicles/vehicle-manifest.json',import.meta.url).href}){
  const loader=new GLTFLoader(),loaded=new Map(),pending=new Map(),active=new Map(),pools=new Map();
  let entries=[],registryReady=null,registryStarted=false,registryLoaded=false;
- const wheelRx=/(wheel|tire|tyre|rim)/i,doorRx=/door/i,hoodRx=/(hood|bonnet)/i,trunkRx=/(trunk|boot)/i;
+ const doorRx=/door/i,hoodRx=/(hood|bonnet)/i,trunkRx=/(trunk|boot)/i;
  const trafficClasses={0:['car','sports','police'],1:['taxi'],2:['taxi','car'],3:['sports','car'],4:['emergency','police'],5:['bus']};
  function registry(){if(!registryReady)registryReady=fetch(manifestUrl).then(r=>{if(!r.ok)throw new Error('Vehicle manifest HTTP '+r.status);return r.json()}).then(data=>{if(!Array.isArray(data.vehicles))throw new Error('Invalid vehicle manifest');entries=data.vehicles.filter(v=>v&&v.enabled!==false&&v.file&&v.id&&v.roles?.includes('traffic'));return data}).catch(e=>{registryReady=null;console.error('[Vehicle registry]',e);throw e});return registryReady}
  function url(entry){return new URL(entry.file,manifestUrl).href}
@@ -15,13 +16,12 @@ export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22,manife
    const model={root,animations:g.animations||[],entry};loaded.set(entry.id,model);pending.delete(entry.id);return model
   }).catch(e=>{pending.delete(entry.id);console.error('[Vehicle GLB]',entry.file,e);return null});pending.set(entry.id,p);return p}
  function make(entry){const base=loaded.get(entry.id);if(!base)return null;const root=new THREE.Group(),modelRoot=base.root.clone(true);root.add(modelRoot);
-  const wheels=[],doors=[],hoods=[],trunks=[];modelRoot.updateMatrixWorld(true);
+  const wheels=createWheelRig(THREE,modelRoot,entry),doors=[],hoods=[],trunks=[];modelRoot.updateMatrixWorld(true);
   modelRoot.traverse(o=>{const name=o.name||'',p=new THREE.Vector3();o.getWorldPosition(p);
-   if(wheelRx.test(name))wheels.push({node:o,front:p.z>0,base:o.rotation.clone()});
    if(doorRx.test(name))doors.push({node:o,side:p.x<0?-1:1,base:o.rotation.clone()});
    if(hoodRx.test(name))hoods.push({node:o,base:o.rotation.clone()});if(trunkRx.test(name))trunks.push({node:o,base:o.rotation.clone()})});
   root.userData.vehicle=true;scene.add(root);const mixer=base.animations.length?new THREE.AnimationMixer(root):null;if(mixer)for(const clip of base.animations)mixer.clipAction(clip).play();
-  return{root,wheels,doors,hoods,trunks,entry,lastHeading:null,mixer}}
+  return{root,wheels:wheels.wheels,wheelRig:wheels,doors,hoods,trunks,entry,mixer}}
  function choose(car){const allowed=trafficClasses[car.type]||trafficClasses[0],enabled=entries.filter(e=>e.enabled!==false),candidates=enabled.filter(e=>allowed.includes(e.class)),pool=candidates.length?candidates:enabled;return pool.length?pool[Math.abs((car.id||1)*37+(car.type||0)*11)%pool.length]:null}
  function take(entry){const list=pools.get(entry.id),v=list?.pop();if(v){v.root.visible=true;return v}return make(entry)}
  function release(v){v.root.visible=false;let list=pools.get(v.entry.id);if(!list)pools.set(v.entry.id,list=[]);list.push(v)}
@@ -31,10 +31,10 @@ export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22,manife
   for(const c of visible){const entry=choose(c);if(!entry)continue;let v=active.get(c);if(v&&v.entry.id!==entry.id){active.delete(c);release(v);v=null}
    if(!v){if(!loaded.has(entry.id)){load(entry);continue}v=take(entry);if(!v)continue;active.set(c,v)}
    v.root.position.set(c.x,c.dy||c.y||0,c.z);v.root.rotation.order='YXZ';v.root.rotation.set(c.rx||0,c.h||0,c.rz||0);
-   const heading=c.h||0,delta=v.lastHeading===null?0:Math.atan2(Math.sin(heading-v.lastHeading),Math.cos(heading-v.lastHeading));v.lastHeading=heading;
-   const steer=dt>0?THREE.MathUtils.clamp(delta/dt*.08,-.45,.45):0;if(v.mixer)v.mixer.update(dt);const speed=Math.max(0,Math.min(45,c.v||0));
-   for(const w of v.wheels){w.node.rotation.copy(w.base);w.node.rotation.x-=speed*dt*.7;if(w.front)w.node.rotation.y+=steer}}
- }
+   if(v.mixer)v.mixer.update(dt);
+   const speed=Number(c.longitudinalSpeed??c.speed??c.v??0),steer=Number(c.frontWheelSteer??c.steerAngle??c.steer??c.turn?.t??0);
+   updateWheelRig(v.wheelRig,{speed,steer,dt,wheelTravel:c.gp?.travel||c.wheelTravel||null});
+  }}
  function setPart(car,part,open){const v=active.get(car);if(!v)return false;const list=part==='doors'?v.doors:part==='hood'?v.hoods:part==='trunk'?v.trunks:[];if(!list.length)return false;
   for(const p of list){p.node.rotation.copy(p.base);if(open){if(part==='doors')p.node.rotation.y+=.85*(p.side||1);else p.node.rotation.x+=part==='hood'?.55:-.55}}return true}
  async function loadAll(){await registry();return Promise.all(entries.map(load))}
