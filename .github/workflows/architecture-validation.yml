@@ -8,6 +8,8 @@ on:
       - 'cities/**'
       - 'assets/cities/**'
       - 'redline-vehicle-physics.js'
+      - 'redline-vehicle-models.js'
+      - 'redline-wheel-system.js'
       - 'assets/vehicles/physics-profiles.json'
       - 'assets/vehicles/*.glb'
       - 'assets/vehicles/README.md'
@@ -33,6 +35,8 @@ jobs:
           node --check redline-city-registry.js
           node --check cities/egypt/roads.js
           node --experimental-default-type=module --check redline-vehicle-physics.js
+          node --experimental-default-type=module --check redline-vehicle-models.js
+          node --experimental-default-type=module --check redline-wheel-system.js
       - name: Syntax-check all inline game scripts
         run: |
           python - <<'PY'
