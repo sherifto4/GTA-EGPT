@@ -51,8 +51,8 @@ export function createVehicleRenderer(THREE,scene,options={}){
    pivot.updateMatrixWorld(true);
    model.traverse(o=>{
     const name=(o.name||'').toLowerCase();
-    if(wheelRE.test(name))rec.wheels.push({node:o,base:o.rotation.clone(),front:o.position.z>0});
-    if(doorRE.test(name))rec.doors.push({node:o,base:o.rotation.clone(),side:o.position.x<0?-1:1});
+    if(wheelRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);rec.wheels.push({node:o,base:o.rotation.clone(),front:p.z>0})}
+    if(doorRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);rec.doors.push({node:o,base:o.rotation.clone(),side:p.x<0?-1:1})}
     if(hoodRE.test(name))rec.hoods.push({node:o,base:o.rotation.clone()});
     if(trunkRE.test(name))rec.trunks.push({node:o,base:o.rotation.clone()});
     if(o.isMesh){o.castShadow=true;o.receiveShadow=true}
@@ -66,8 +66,8 @@ export function createVehicleRenderer(THREE,scene,options={}){
   const wheels=[],doors=[],hoods=[],trunks=[];
   model.traverse(o=>{
    const name=(o.name||'').toLowerCase();
-   if(wheelRE.test(name))wheels.push({node:o,base:o.rotation.clone(),front:o.position.z>0});
-   if(doorRE.test(name))doors.push({node:o,base:o.rotation.clone(),side:o.position.x<0?-1:1});
+   if(wheelRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);wheels.push({node:o,base:o.rotation.clone(),front:p.z>0})}
+   if(doorRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);doors.push({node:o,base:o.rotation.clone(),side:p.x<0?-1:1})}
    if(hoodRE.test(name))hoods.push({node:o,base:o.rotation.clone()});
    if(trunkRE.test(name))trunks.push({node:o,base:o.rotation.clone()});
   });
@@ -97,7 +97,7 @@ export function createVehicleRenderer(THREE,scene,options={}){
   const v=instances.get(car);if(!v)return false;
   const list=part==='doors'?v.doors:part==='hood'?v.hoods:part==='trunk'?v.trunks:[];
   if(!list.length)return false;
-  for(const p of list){p.node.rotation.copy(p.base);const sign=p.side||1;p.node.rotation.x+=open?(part==='doors'?.85:part==='hood'?-.55:.55)*sign:0}
+  for(const p of list){p.node.rotation.copy(p.base);const sign=p.side||1;if(open){if(part==='doors')p.node.rotation.y+=.85*sign;else p.node.rotation.x+=(part==='hood'?.55:-.55)}}
   return true;
  }
  return{draw,setPart,loadAll:()=>Promise.all(Object.keys(FILES).map(load)),get loaded(){return [...loaded.keys()]},get failed(){return [...failed]},get visible(){return lastDraw},get count(){return instances.size}};
