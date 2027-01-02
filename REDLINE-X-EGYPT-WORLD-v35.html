@@ -605,6 +605,7 @@ root.RedlineGround={create};
 const THREE=await import('three').catch(e=>{document.body.innerHTML='<p style="padding:20px">تعذر تحميل Three.js، تأكد من اتصال الإنترنت.</p>';throw e});
 const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
 const {createVehicleManager}=await import('./redline-vehicle-models.js');
+const {createWheelRig,updateWheelRig}=await import('./redline-wheel-system.js');
 const cityRegistry=RedlineCityRegistry.create();
 await cityRegistry.load(new URL('./assets/cities/city-manifest.json',import.meta.url).href);
 cityRegistry.register('egypt-world',RedlineCityData.createEgyptRoads);
@@ -1594,14 +1595,15 @@ async function loadCars(){
   function decorate(group){
     const wheels=[],doors=[],hoods=[],trunks=[];
     group.updateMatrixWorld(true);
+    const entry=group.userData.vehicleEntry||group.children.find(o=>o.userData?.vehicleEntry)?.userData.vehicleEntry||{};
+    const wheelRig=createWheelRig(THREE,group,entry);
     group.traverse(o=>{
       const name=o.name||'',p=new THREE.Vector3();o.getWorldPosition(p);
-      if(/wheel|tire|tyre|rim/i.test(name))wheels.push({node:o,front:p.z>0,base:o.rotation.clone()});
       if(/door/i.test(name))doors.push({node:o,side:p.x<0?-1:1,base:o.rotation.clone()});
       if(/hood|bonnet/i.test(name))hoods.push({node:o,base:o.rotation.clone()});
       if(/trunk|boot/i.test(name))trunks.push({node:o,base:o.rotation.clone()});
     });
-    group.userData.vehicle=true;group.userData.wheelParts=wheels;group.userData.wheels=wheels.map(w=>w.node);
+    group.userData.vehicle=true;group.userData.wheelRig=wheelRig;group.userData.wheelParts=wheelRig.wheels;group.userData.wheels=wheelRig.wheels.map(w=>w.node);
     group.userData.vehicleParts={doors,hoods,trunks};
     group.userData.setPart=(part,open)=>{
       const list=part==='doors'?doors:part==='hood'?hoods:part==='trunk'?trunks:[];
@@ -1624,7 +1626,7 @@ async function loadCars(){
     model.updateMatrixWorld(true);
     box=new THREE.Box3().setFromObject(model);const center=box.getCenter(new THREE.Vector3());
     model.position.set(-center.x,-box.min.y,-center.z);
-    const root=new THREE.Group();root.add(model);decorate(root);templates.set(entry.id,root);
+    const root=new THREE.Group();root.add(model);root.userData.vehicleEntry=entry;decorate(root);templates.set(entry.id,root);
   }
   const first=templates.get(entries[0].id);
   me.m.clear();me.m.add(first.clone(true));decorate(me.m);
@@ -2683,7 +2685,7 @@ function updateWorld(dt){
   if(show){ALEX.waves.offset.x+=dt*.012;ALEX.waves.offset.y+=dt*.02;
    const L=AS1-AS0;me.s=n.q??AS0-999;me.off=n.q===null?99:n.off;
    for(const t of ALEX.traffic){let gap=1e9;for(const o of[...ALEX.traffic,me]){if(o===t||Math.abs(o.off-t.off)>2)continue;const g=(((o.s-t.s)*t.dir)%L+L)%L;if(g>0&&g<gap)gap=g}
-    t.s+=Math.max(0,Math.min(t.speed*dt,gap-10))*t.dir;if(t.s>AS1)t.s=AS0;if(t.s<AS0)t.s=AS1;ALEX.place(t);for(const w of t.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.abs(t.speed||0)*dt/.46}
+    t.s+=Math.max(0,Math.min(t.speed*dt,gap-10))*t.dir;if(t.s>AS1)t.s=AS0;if(t.s<AS0)t.s=AS1;ALEX.place(t);updateWheelRig(t.m.userData.wheelRig,{speed:(t.speed||0)*(t.dir||1),steer:0,dt})
     t.m.visible=!driving?sph.r<500:Math.hypot(t.m.position.x-(player.x-OX)*CR+(player.z-OZ)*SR,t.m.position.z-(player.x-OX)*SR-(player.z-OZ)*CR)<350}
    for(const m of ALEX.lod){const b=m.boundingSphere,[x,z]=toWorld(b.center.x,b.center.z);m.visible=driving?Math.hypot(x-player.x,z-player.z)-b.radius<320*(m.userData.thin?.45:1):sph.r<500||sph.r<1500&&b.radius>40&&!m.userData.thin}}}}
 /* ===== مدينة النيل (مدموجة) ===== */
@@ -3172,6 +3174,7 @@ function tickGround(dt){
    if(!road){ref=gPlayer.y;up=1.2;floor=undefined}                          /* sand: follow the terrain we are on */
    else if(Math.abs(gPlayer.y-gRoad)<1.5)ref=Math.max(gPlayer.y,gRoad)}
   const pose=GR.solve(player.x,player.z,player.h,PLAYER_G_SPEC[car.kind]||G_SPEC[0],ref,up,floor);
+  gPlayer.travel=pose.travel;
   GR.settle(gPlayer,pose,dt);
   py=gPlayer.y;
   k.rotation.order='YXZ';
@@ -3317,15 +3320,17 @@ async function loadCairoCars(){
   function decorateVehicle(group){
     const wheels=[],doors=[],hoods=[],trunks=[];
     group.updateMatrixWorld(true);
+    const entry=group.userData.vehicleEntry||group.children.find(o=>o.userData?.vehicleEntry)?.userData.vehicleEntry||{};
+    const wheelRig=createWheelRig(THREE,group,entry);
     group.traverse(o=>{
       const name=(o.name||'').toLowerCase();
-      if(wheelRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);wheels.push({node:o,front:p.z>0,base:o.rotation.clone()})}
       if(doorRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);doors.push({node:o,side:p.x<0?-1:1,base:o.rotation.clone()})}
       if(hoodRE.test(name))hoods.push({node:o,base:o.rotation.clone()});
       if(trunkRE.test(name))trunks.push({node:o,base:o.rotation.clone()});
     });
-    group.userData.wheelParts=wheels;
-    group.userData.wheels=wheels.map(w=>w.node);
+    group.userData.wheelRig=wheelRig;
+    group.userData.wheelParts=wheelRig.wheels;
+    group.userData.wheels=wheelRig.wheels.map(w=>w.node);
     group.userData.vehicleParts={doors,hoods,trunks};
     group.userData.setPart=(part,open)=>{
       const list=part==='doors'?doors:part==='hood'?hoods:part==='trunk'?trunks:[];
@@ -3349,7 +3354,7 @@ async function loadCairoCars(){
     const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());
     model.position.set(-center.x,-bounds.min.y,-center.z);
     const root=new THREE.Group();root.add(model);root.scale.setScalar(entry.targetLength/Math.max(size.x,size.z));
-    decorateVehicle(root);models[i]=root;
+    root.userData.vehicleEntry=entry;decorateVehicle(root);models[i]=root;
   }
   // One active player root; the nine source models are shared as immutable templates.
   const first=entries[0];
