@@ -2705,7 +2705,11 @@ const me={s:0,off:0};
 CUR={plain:[]};drawCar(0,0,-Math.PI/2,PLAYER_COL);
 const myCar=new THREE.Group();myCar.add(new THREE.Mesh(geometry(CUR.plain),std({roughness:.4,metalness:.2})));scene.add(myCar);carList=[myCar];
 const button=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;$('ui').appendChild(b);return b};
-button('غيّر العربية',()=>{const count=Math.min(9,carList.length);carList[carI].visible=false;carI=(carI+1)%count;car.kind=carI;carList[carI].visible=true});
+const PLAYER_CAR_NAMES=['Champagne Grand Coupe','Silver Long Tail','Orange Track Special','Slate Shark Supercar','Steel Blue Fastback','City Taxi','School Bus','Fire Engine','Police Pursuit Saloon'];
+let playerGarageButton=null;
+function refreshPlayerCarButton(){if(playerGarageButton)playerGarageButton.textContent='السيارة: '+(PLAYER_CAR_NAMES[car.kind??0]||'تحميل السيارات')+' · تغيير'}
+function selectPlayerCar(index){if(!FLEET?.models?.[index])return false;carList[carI].visible=false;myCar.clear();myCar.add(FLEET.models[index].clone(true));FLEET.decorate(myCar);carList=[myCar];carI=0;car.kind=index;myCar.visible=true;refreshPlayerCarButton();syncPartButtons();return true}
+playerGarageButton=button('تحميل السيارات...',()=>selectPlayerCar(((car.kind??0)+1)%PLAYER_CAR_NAMES.length));
 let alexJob=null;
 for(const[k,name]of[['world','العالم كله'],['alex','الإسكندرية'],['gate','مدخل إسكندرية'],['road','الصحراوي']])button(name,()=>{if(driving)$('drive').click();ensureAlex();setView(k)});
 {const land=new THREE.Mesh(new THREE.PlaneGeometry(16000,16000),std({color:0xc4a878,vertexColors:false}));land.rotation.x=-Math.PI/2;land.position.set(-2500,-1,-2500);scene.add(land)}
@@ -3381,8 +3385,9 @@ const carEnv=(()=>{const k=document.createElement('canvas');k.width=1024;k.heigh
   const t=new THREE.CanvasTexture(k);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;return t})();
 const PAINTS=[];
 function carPaint(old){
-  const m=new THREE.MeshPhysicalMaterial({map:old.map,normalMap:old.normalMap,metalness:.45,roughness:.28,
-    clearcoat:1,clearcoatRoughness:.03,envMap:carEnv,envMapIntensity:1.4});
+  const m=new THREE.MeshPhysicalMaterial().copy(old);
+  m.metalness=old.metalness??.45;m.roughness=old.roughness??.28;
+  m.clearcoat=1;m.clearcoatRoughness=.03;m.envMap=carEnv;m.envMapIntensity=1.4;
   m.normalScale.set(.35,.35); // يقلل التعاريج في سطح الموديل
   PAINTS.push(m);return m}
 async function loadCairoCars(){
@@ -3421,7 +3426,7 @@ async function loadCairoCars(){
   for(let i=0;i<FILES.length;i++){
     const gltf=await loader.loadAsync(BASE+FILES[i]),model=gltf.scene||gltf.scenes?.[0];
     if(!model)throw new Error('GLB scene missing: '+FILES[i]);
-    await fixTextures({scene:model,parser:gltf.parser});
+    await fixTextures({scene:model,parser:gltf.parser}).catch(e=>console.warn('[REDLINE] Texture repair skipped:',FILES[i],e));
     model.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(carPaint):carPaint(o.material);o.castShadow=true;o.receiveShadow=true}});
     model.updateMatrixWorld(true);
     const initial=new THREE.Box3().setFromObject(model),size=initial.getSize(new THREE.Vector3());
