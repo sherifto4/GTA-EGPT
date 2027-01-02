@@ -453,3 +453,60 @@ Every future system change must update it in the same work session/commit:
 
 When the project architecture changes, update the "Last documented revision" and
 "Current branch / status snapshot" so a new developer can understand the actual state.
+
+
+9. VEHICLE GLB GEOMETRY INSPECTION AND PHYSICS PROFILES (2027-01-02)
+----------------------------------------------------------------------
+Phase 1 implementation status: PARTIAL — geometry-derived profile data and automated
+asset checks have been added. Do not describe this as certified vehicle physics.
+
+Files:
+- assets/vehicles/physics-profiles.json
+  Stores one SI physics profile per enabled vehicle, including geometry dimensions,
+  wheelbase, front/rear track widths, wheel-radius estimates, frontal-area upper bounds,
+  and explicit centre-of-gravity availability metadata.
+- tests/vehicle-assets.test.js
+  Validates all nine GLB v2 containers, declared byte lengths, JSON chunks, scenes,
+  mesh/accessor presence, named wheel nodes, profile coverage, geometry ranges, and
+  measurement metadata.
+- tests/vehicle-physics.test.js
+  Continues to validate the existing dynamics foundation.
+- assets/vehicles/README.md
+  Documents the measurement methodology and known limitations.
+- .github/workflows/architecture-validation.yml
+  Now triggers on GLB asset and project-map changes as well as physics/profile/test edits.
+
+Geometry methodology:
+- Read each GLB binary container and its JSON chunk.
+- Resolve the primary scene's node hierarchy and apply node transforms to POSITION
+  accessor bounds to calculate world-space axis-aligned dimensions.
+- Use named front/rear wheel-node positions to derive axle spacing and track widths.
+- The forward direction is +Z based on the front/rear wheel-node layout.
+- Wheel radii are geometry-derived visual LOD estimates; they are not tyre manufacturer
+  specifications and remain subject to visual/collision-mesh verification.
+- FrontalAreaM2 is width × height of the world-space AABB. It is an upper bound,
+  not a measured 2D silhouette area. Do not treat it as an aerodynamic wind-tunnel result.
+- Centre of gravity is marked unavailable because GLB does not provide verified mass
+  distribution. Do not substitute the visual geometry centroid as physical CoG.
+- Fire-engine primary-scene bounds include upper ladder/equipment geometry. Its overall
+  height and frontal-area AABB therefore include those parts and are not body-only values.
+
+Current geometry dimensions (width × height × length, metres):
+- school-bus: 3.0400 × 3.1390 × 9.5199
+- fire-engine: 3.1200 × 4.7274 × 12.0709
+- police-pursuit-saloon: 2.1652 × 1.8864 × 5.0456
+- city-taxi: 2.1052 × 1.6202 × 4.8109
+- champagne-grand-coupe: 2.3036 × 1.2466 × 4.9418
+- silver-long-tail: 2.2163 × 1.1053 × 5.2286
+- orange-track-special: 2.1427 × 1.2804 × 4.7555
+- slate-shark-supercar: 2.2903 × 1.1340 × 4.3326
+- steel-blue-fastback: 2.2525 × 1.2407 × 4.5611
+
+Validation command:
+  node --experimental-default-type=module --test tests/*.test.js
+
+Important boundary:
+- This phase updates and validates the model/physics data foundation only.
+- It does not connect the shared physics core to player or traffic movement.
+- It does not prove animated wheels, suspension, collisions, or vehicle handling in-game.
+- Visual verification on the target Android device remains required.
