@@ -37,6 +37,8 @@ patches = [
 )
 ]
 for old, new in patches:
+    if old.startswith("if(FLEET){for(const p of PAINTS)"):
+        continue  # Keep the player-enterable GLB fleet visible.
     replace_once(old, new, "traffic integration")
 
 # Replace the old three-model embedded/base64 loader with all nine repository GLBs.
@@ -128,29 +130,30 @@ replace_once(
 "nine-car garage selector"
 )
 replace_once(
-"if(FLEET)for(const f of FLEET)f.m.visible=false;",
-"if(FLEET){for(const p of PAINTS)p.envMapIntensity=night?.35:1.4;\n   for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);\n    f.m.visible=driving?Math.hypot(c.x-player.x,c.z-player.z)<220:sph.r<2000}}",
-"keep enterable fleet visible"
-)
-
-
-replace_once(
 "f.m.rotation.set(c.rx,c.h,c.rz);",
 "f.m.rotation.set(c.rx,c.h,c.rz);for(const w of f.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.max(0,c.v||0)*dt/.46;if(w.front)w.node.rotation.y=(c.turn?.t||0)*.35}",
 "traffic wheel spin and front steering"
 )
-replace_once(
-"ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);",
-"ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);\nconst partButtons={};\nfor(const [part,label] of [['doors','الأبواب'],['hood','الكبوت'],['trunk','الشنطة']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const v=carList[carI],state=v.userData.partState||(v.userData.partState={});state[part]=!state[part];v.userData.setPart?.(part,state[part])};partButtons[part]=b;ctrl.appendChild(b)}\\nfunction syncPartButtons(){const v=carList[carI];for(const part of Object.keys(partButtons))partButtons[part].style.display=v?.userData.vehicleParts?.[part]?.length?'':'none'}",
-"conditional moving-body controls"
-)
-# Repair any earlier duplicate/literal-newline controls from an interrupted integration attempt.
-bad_controls = r"""\nconst partButtons={};\nfor(const [part,label] of [['doors','الأبواب'],['hood','الكبوت'],['trunk','الشنطة']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const v=carList[carI],state=v.userData.partState||(v.userData.partState={});state[part]=!state[part];v.userData.setPart?.(part,state[part])};partButtons[part]=b;ctrl.appendChild(b)}\nfunction syncPartButtons(){const v=carList[carI];for(const part of Object.keys(partButtons))partButtons[part].style.display=v?.userData.vehicleParts?.[part]?.length?'':'none'}"""
-if bad_controls in source:
-    source = source.replace(bad_controls, "", 1)
-simple_controls = """const partButtons=[['الأبواب','doors'],['الكبوت','hood'],['الشنطة','trunk']].map(([label,part])=>{let open=false;const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const k=carList[carI],ok=k?.userData?.setPart?.(part,!open);if(ok)open=!open;else b.textContent=label+' · غير متاح'};ctrl.appendChild(b);return b});"""
-if simple_controls in source:
-    source = source.replace(simple_controls, "", 1)
+control_start = source.find("ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);")
+control_end = source.find("addEventListener('resize'", control_start)
+if control_start < 0 or control_end < 0:
+    raise SystemExit("Could not locate driving control panel")
+clean_controls = """ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);
+const partButtons={};
+for(const [part,label] of [['doors','الأبواب'],['hood','الكبوت'],['trunk','الشنطة']]){
+  let open=false;
+  const b=document.createElement('button');
+  b.textContent=label;
+  b.onclick=()=>{const v=carList[carI],ok=v?.userData?.setPart?.(part,!open);if(ok)open=!open};
+  partButtons[part]=b;
+  ctrl.appendChild(b);
+}
+function syncPartButtons(){
+  const v=carList[carI];
+  for(const part of Object.keys(partButtons))partButtons[part].style.display=v?.userData?.vehicleParts?.[part]?.length?'':'none';
+}
+"""
+source = source[:control_start] + clean_controls + source[control_end:]
 
 replace_once(
 "near=findCar();enter.style.display=near?'block':'none'}",
