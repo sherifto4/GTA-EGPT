@@ -53,6 +53,11 @@ jobs:
               raise SystemExit("Vehicle manifest must be marked as the source of truth")
           if "vehicle-manifest.json" not in html:
               raise SystemExit("Main game HTML is not connected to the central vehicle manifest")
+          forbidden = ("// your two GLB cars, embedded", "Z2xURgIAAAAQ", "function vehicle(type,color){", "function hero(){")
+          if any(token in html for token in forbidden):
+              raise SystemExit("Embedded or procedural vehicle model code remains in the main HTML")
+          if "function makeVehicleContainer()" not in html:
+              raise SystemExit("Alexandria traffic containers are not using the shared GLB registry")
           if len(vehicles) != 9:
               raise SystemExit(f"Expected 9 registered GLB vehicles, found {len(vehicles)}")
           slots = [vehicle.get("slot") for vehicle in vehicles]
