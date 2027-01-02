@@ -34,7 +34,7 @@ export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22}) {
     root.traverse(o=>{
       if(!o.isObject3D||o===root)return;
       const kind=classify(o);
-      if(kind){const p=new THREE.Vector3();o.getWorldPosition(p);parts[kind].push({node:o,base:o.rotation.clone(),positionBase:o.position.clone(),position:p,side:p.x<0?-1:1});}
+      if(kind){const p=new THREE.Vector3();o.getWorldPosition(p);let axis=new THREE.Vector3(1,0,0),radius=.36;if(kind==='wheel'&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(b){const d=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z];const k=d.indexOf(Math.min(...d));axis.set(k===0?1:0,k===1?1:0,k===2?1:0);const r=d.filter((_,i)=>i!==k).sort((a,b)=>b-a);radius=Math.max(.12,(r[0]+r[1])*.25);}}parts[kind].push({node:o,base:o.rotation.clone(),baseQ:o.quaternion.clone(),positionBase:o.position.clone(),localPosition:o.position.clone(),position:p,axis,radius,spin:0,side:p.x<0?-1:1});}
       else if(o.userData&&o.userData.vehicleMovable===true)parts.extra.push({node:o,base:o.rotation.clone(),position:o.getWorldPosition(new THREE.Vector3())});
     });
     const wheelZ=parts.wheel.map(p=>p.position.z).sort((a,b)=>a-b);
@@ -64,7 +64,7 @@ export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22}) {
     const base=loaded.get(index);if(!base)return null;
     const modelRoot=base.root.clone(true),root=new THREE.Group();root.add(modelRoot);
     const found=inspect(modelRoot);root.userData.vehicle=true;scene.add(root);
-    return {root,modelRoot,index,parts:found.parts,report:found.report,spin:0,lastHeading:null,mixer:null};
+    return {root,modelRoot,index,parts:found.parts,report:found.report,spin:0,lastHeading:null,lastX:null,lastZ:null,mixer:null};
   }
   function setClosed(v) {
     for(const p of [...v.parts.door,...v.parts.hood,...v.parts.trunk,...v.parts.window]){p.node.rotation.copy(p.base);p.node.position.copy(p.positionBase);}
@@ -92,11 +92,12 @@ export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22}) {
       if(!v){const index=choose(c);if(!loaded.has(index)){load(index);continue;}v=pool.pop();
         if(v&&v.index!==index){scene.remove(v.root);v=null;}if(!v)v=make(index);if(!v)continue;
         setClosed(v);v.root.visible=true;active.set(c,v);}
-      v.root.position.set(c.x,c.dy||c.y||0,c.z);v.root.rotation.order='YXZ';v.root.rotation.set(c.rx||0,c.h||0,c.rz||0);
+      v.root.position.set(c.x,c.dy??c.y??0,c.z);v.root.rotation.order='YXZ';v.root.rotation.set(c.rx||0,c.h||0,c.rz||0);
       let dh=0;if(v.lastHeading!==null)dh=Math.atan2(Math.sin((c.h||0)-v.lastHeading),Math.cos((c.h||0)-v.lastHeading));v.lastHeading=c.h||0;
       const steer=dt>0?THREE.MathUtils.clamp(dh/dt*.08,-.45,.45):0;
-      const speed=Math.max(0,Math.min(45,c.v||0));
-      for(const w of v.parts.wheel){w.node.rotation.copy(w.base);w.node.rotation.x-=speed*dt*.7;if(w.front)w.node.rotation.y+=steer;}
+      const dx=v.lastX===null?0:c.x-v.lastX,dz=v.lastZ===null?0:c.z-v.lastZ;v.lastX=c.x;v.lastZ=c.z;
+      const signedDistance=dx*Math.sin(c.h||0)+dz*Math.cos(c.h||0);
+      for(const w of v.parts.wheel){w.spin+=signedDistance/Math.max(.12,w.radius);const spinQ=new THREE.Quaternion().setFromAxisAngle(w.axis,w.spin),steerQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),w.front?steer:0);w.node.quaternion.copy(w.baseQ).premultiply(steerQ).multiply(spinQ);const p=w.localPosition;w.node.position.y=p.y+THREE.MathUtils.clamp((-(c.rx||0)*p.z+(c.rz||0)*p.x)*.45,-.16,.16);}
       // AI traffic never plays interactive animations.
       setClosed(v);
     }
@@ -111,9 +112,9 @@ export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22}) {
   }
   function updatePlayer(car,input={},dt=0) {
     const v=playerVehicles.get(car);if(!v)return false;
-    const speed=Math.max(0,Math.min(60,Math.abs(input.speed||car.v||0)));
+    const distance=Number.isFinite(input.distance)?input.distance:(Number(input.speed??car.v??0)*dt);
     const steer=THREE.MathUtils.clamp(input.steer||0,-1,1)*.48;
-    for(const w of v.parts.wheel){w.node.rotation.copy(w.base);w.node.rotation.x-=speed*dt*.7;if(w.front)w.node.rotation.y+=steer;}
+    for(const w of v.parts.wheel){w.spin+=distance/Math.max(.12,w.radius);const spinQ=new THREE.Quaternion().setFromAxisAngle(w.axis,w.spin),steerQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),w.front?steer:0);w.node.quaternion.copy(w.baseQ).premultiply(steerQ).multiply(spinQ);}
     for(const p of v.parts.steering){p.node.rotation.copy(p.base);p.node.rotation.z+=(input.steer||0)*.55;}
     return true;
   }
