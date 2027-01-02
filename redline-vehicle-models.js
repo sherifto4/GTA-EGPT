@@ -52,7 +52,7 @@ export function createVehicleManager({THREE, GLTFLoader, scene, maxActive=22}) {
     return {root,wheels,index,spin:0,lastHeading:null,mixer};
   }
   function sync(cars,dt,focusX,focusZ,radius){
-    const visible=cars.filter(c=>!c.ext&&!c.dead&&Math.hypot(c.x-focusX,c.z-focusZ)<radius)
+    const visible=cars.filter(c=>!c.dead&&Math.hypot(c.x-focusX,c.z-focusZ)<radius)
       .sort((a,b)=>Math.hypot(a.x-focusX,a.z-focusZ)-Math.hypot(b.x-focusX,b.z-focusZ))
       .slice(0,maxActive);
     const wanted=new Set(visible.map(c=>c.id));
