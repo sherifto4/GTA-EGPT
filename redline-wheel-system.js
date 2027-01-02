@@ -39,14 +39,12 @@ export function createWheelRig(THREE,root,entry={}){
   const axis=new THREE.Vector3(1,0,0).applyQuaternion(nodeQ);
   const vehicleX=new THREE.Vector3(1,0,0).applyQuaternion(rootQ);
   const axisSign=Math.sign(axis.dot(vehicleX))||1;
-  const localPosition=node.position.clone(),pivot=new THREE.Group();
-  pivot.name=(node.name||'wheel')+'__REDLINE_PIVOT';
-  pivot.position.copy(localPosition);pivot.userData.wheelPivot=true;
+  let pivot,baseY;
   const baseQuaternion=node.quaternion.clone(),baseScale=node.scale.clone();
-  parent.remove(node);node.position.set(0,0,0);parent.add(pivot);pivot.add(node);
-  node.userData.redlineWheelSpinNode=true;
+  if(node.userData.redlineWheelSpinNode&&parent.userData.wheelPivot){pivot=parent;baseY=pivot.position.y}
+  else{const localPosition=node.position.clone();pivot=new THREE.Group();pivot.name=(node.name||'wheel')+'__REDLINE_PIVOT';pivot.position.copy(localPosition);pivot.userData.wheelPivot=true;parent.remove(node);node.position.set(0,0,0);parent.add(pivot);pivot.add(node);node.userData.redlineWheelSpinNode=true;baseY=pivot.position.y}
   const role=item.role==='front'||item.role==='rear'?item.role:(item.world.z>=middle?'front':'rear');
-  wheels.push({node,pivot,baseQuaternion,baseScale,baseY:pivot.position.y,radius,axisSign,front:role==='front',spin:0,suspension:0});
+  wheels.push({node,pivot,baseQuaternion,baseScale,baseY,radius,axisSign,front:role==='front',spin:0,suspension:0});
  }
  const className=entry.class||'car';
  return{wheels,steer:0,steerLimit:STEER_LIMITS[className]||.48,entry,forwardAxis:'+Z'};
