@@ -2706,7 +2706,7 @@ let mkDesert;
 let ALEX=null,carList=[],carI=0,py=0;
 const me={s:0,off:0};
 CUR={plain:[]};drawCar(0,0,-Math.PI/2,PLAYER_COL);
-const myCar=new THREE.Group();myCar.add(new THREE.Mesh(geometry(CUR.plain),std({roughness:.4,metalness:.2})));scene.add(myCar);carList=[myCar];
+const myCar=new THREE.Group();myCar.visible=false;scene.add(myCar);carList=[myCar];
 const button=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;$('ui').appendChild(b);return b};
 const PLAYER_CAR_NAMES=['Champagne Grand Coupe','Silver Long Tail','Orange Track Special','Slate Shark Supercar','Steel Blue Fastback','City Taxi','School Bus','Fire Engine','Police Pursuit Saloon'];
 let playerGarageButton=null;
@@ -3464,7 +3464,7 @@ async function loadCairoCars(){
     decorateVehicle(root);models.push(root);
   }
   // One active player root; the nine source models are shared as immutable templates.
-  myCar.clear();myCar.add(models[0].clone(true));decorateVehicle(myCar);
+  myCar.clear();myCar.add(models[0].clone(true));decorateVehicle(myCar);myCar.visible=true;
   carList=[myCar];carI=0;car.kind=car.kind??0;
   // Traffic gets independent instances, while the player garage swaps only its own root.
   FLEET=[...cars,...ringCars].map((c,i)=>{const m=cloneVehicle(models[i%models.length]);scene.add(m);return{c,m,k:i%models.length}});
