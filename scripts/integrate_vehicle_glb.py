@@ -196,6 +196,7 @@ replace_once(
 "replace Alexandria traffic with GLB models"
 )
 replace_once(
+"ALEX.place(t);for(const w of t.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.abs(t.speed||0)*dt/.46}\n    t.m.visible=",
 "ALEX.place(t);updateWheelRig(t.m.userData.wheelRig,{speed:(t.speed||0)*(t.dir||1),steer:0,dt});\n    t.m.visible=",
 "animate Alexandria GLB traffic wheels"
 )
