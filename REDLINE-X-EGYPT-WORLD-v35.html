@@ -2631,8 +2631,7 @@ let mkDesert;
 /* سيارة اللاعب وعربيتا GLB */
 let ALEX=null,carList=[],carI=0,py=0;
 const me={s:0,off:0};
-CUR={plain:[]};drawCar(0,0,-Math.PI/2,PLAYER_COL);
-const myCar=new THREE.Group();myCar.add(new THREE.Mesh(geometry(CUR.plain),std({roughness:.4,metalness:.2})));scene.add(myCar);carList=[myCar];
+const myCar=new THREE.Group();myCar.userData.vehicle=true;scene.add(myCar);carList=[myCar];
 const button=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;$('ui').appendChild(b);return b};
 const PLAYER_CAR_NAMES=['Champagne Grand Coupe','Silver Long Tail','Orange Track Special','Slate Shark Supercar','Steel Blue Fastback','City Taxi','School Bus','Fire Engine','Police Pursuit Saloon'];
 let playerGarageButton=null;
@@ -3137,17 +3136,8 @@ function tickNile(dt){
  for(const m of NILE.small)m.visible=driving?gap<120:sph.r<1800;
  if(NILE.group.visible&&(driving?gap<200:sph.r<1800))NILE.update(dt);
  if(driving){const[lx,lz]=nileL(player.x,player.z);if(Math.abs(lx-44)<40&&lz>-700&&lz<-330){const y=NILE.deck(lz/1.25+470)*NS_,k=carList[carI];k.position.y=py=gRoad=y}}}
-/* السيارات المتحركة: نفس الأشكال، تتحدث كل إطار */
 let carMesh=null;
-function updateCars(){
- if(AI){if(carMesh)carMesh.visible=false;return}
- if(FLEET){placeFleet();return}
- CUR={plain:[]};
- for(const c of cars){const x=c.axis==='h'?c.pos:c.lane,z=c.axis==='h'?c.lane:c.pos;
-  const rot=c.axis==='h'?(c.dir>0?0:Math.PI):(c.dir>0?-Math.PI/2:Math.PI/2);drawCar(x,z,rot,c.col)}
- for(const c of ringCars)drawCar(20*Math.cos(c.a),20*Math.sin(c.a),-c.a+Math.PI/2,c.col);
- if(carMesh)fill3(carMesh.geometry,CUR.plain);
- else{carMesh=new THREE.Mesh(geometry(CUR.plain),std({roughness:.4,metalness:.2}));carMesh.castShadow=carMesh.receiveShadow=true;carMesh.frustumCulled=false;scene.add(carMesh)}}
+function updateCars(){if(carMesh)carMesh.visible=false}
 /* ===== مرور ذكي (AI traffic) ===== */
 /* ===== ملامسة الأرض (ground contact) ===== */
 const GR=RedlineGround.create(),gPlayer={},gBottom=new WeakMap();let gRoad=0,gClock=0,gFrame=0,gDt=.016,gFailed=false;
