@@ -14,13 +14,13 @@ def once(old, new, label):
 
 once(
     "const {createVehicleManager}=await import('./redline-vehicle-models.js');",
-    "const {createVehicleManager}=await import('./redline-vehicle-models.js');\\nconst {createWheelRig,updateWheelRig}=await import('./redline-wheel-system.js');",
+    "const {createVehicleManager}=await import('./redline-vehicle-models.js');\nconst {createWheelRig,updateWheelRig}=await import('./redline-wheel-system.js');",
     "shared wheel rig import",
 )
 once(
     "if(hit&&Math.abs(player.speed)>2){player.bumps++;hud.textContent='اصطدامات: '+player.bumps;player.speed*=-.25}}",
-    "if(hit&&Math.abs(player.speed)>2){player.bumps++;hud.textContent='اصطدامات: '+player.bumps;player.speed*=-.25}\\n"
-    "  if(myCar?.userData?.wheelRig)updateWheelRig(myCar.userData.wheelRig,{speed:player.speed,steer:car.steer,dt});\\n}",
+    "if(hit&&Math.abs(player.speed)>2){player.bumps++;hud.textContent='اصطدامات: '+player.bumps;player.speed*=-.25}\n"
+    "  if(myCar?.userData?.wheelRig)updateWheelRig(myCar.userData.wheelRig,{speed:player.speed,steer:car.steer,dt});\n}",
     "player wheel update",
 )
 
@@ -78,10 +78,10 @@ if "never show legacy procedural cars" not in source[start:end]:
     source = source[:start] + replacement + source[end:]
 
 once(
-    "  for(const f of[...FLEET,...PARKED]){const d=Math.hypot(f.m.position.x-x,f.m.position.z-z);if(f.m.visible&&d<bd){bd=d;best=f}}\\n"
+    "  for(const f of[...FLEET,...PARKED]){const d=Math.hypot(f.m.position.x-x,f.m.position.z-z);if(f.m.visible&&d<bd){bd=d;best=f}}\n"
     "  if(!driving&&Math.hypot(player.x-x,player.z-z)<bd)best='mine';",
-    "  for(const f of[...FLEET,...PARKED]){const d=Math.hypot(f.m.position.x-x,f.m.position.z-z);if(f.m.visible&&d<bd){bd=d;best=f}}\\n"
-    "  for(const v of vehicleManager.nearby(x,z,bd)){if(v.distance<bd){bd=v.distance;best={m:v.root,k:v.modelIndex,ai:v.car,managed:true}}}\\n"
+    "  for(const f of[...FLEET,...PARKED]){const d=Math.hypot(f.m.position.x-x,f.m.position.z-z);if(f.m.visible&&d<bd){bd=d;best=f}}\n"
+    "  for(const v of vehicleManager.nearby(x,z,bd)){if(v.distance<bd){bd=v.distance;best={m:v.root,k:v.modelIndex,ai:v.car,managed:true}}}\n"
     "  if(!driving&&Math.hypot(player.x-x,player.z-z)<bd)best='mine';",
     "nearby AI GLB vehicles",
 )
