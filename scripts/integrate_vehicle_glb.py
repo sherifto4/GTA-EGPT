@@ -118,13 +118,6 @@ replace_once(
 )
 
 replace_once(
-"ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);",
-"ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);\nconst partButtons=[['الأبواب','doors'],['الكبوت','hood'],['الشنطة','trunk']].map(([label,part])=>{let open=false;const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const k=carList[carI],ok=k?.userData?.setPart?.(part,!open);if(ok)open=!open;else b.textContent=label+' · غير متاح'};ctrl.appendChild(b);return b});",
-"player vehicle moving-part controls"
-)
-
-
-replace_once(
 "const spec=()=>SPECS[carI===0?car.kind:carI<3?carI:0];",
 "const spec=()=>SPECS[([0,0,2,2,0,1,2,0,2][carI===0?car.kind:carI]??0)];",
 "vehicle-specific driving specs"
@@ -148,7 +141,7 @@ replace_once(
 )
 replace_once(
 "ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);",
-"ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);\\nconst partButtons={};\\nfor(const [part,label] of [['doors','الأبواب'],['hood','الكبوت'],['trunk','الشنطة']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const v=carList[carI],state=v.userData.partState||(v.userData.partState={});state[part]=!state[part];v.userData.setPart?.(part,state[part])};partButtons[part]=b;ctrl.appendChild(b)}\\nfunction syncPartButtons(){const v=carList[carI];for(const part of Object.keys(partButtons))partButtons[part].style.display=v?.userData.vehicleParts?.[part]?.length?'':'none'}",
+"ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);\nconst partButtons={};\nfor(const [part,label] of [['doors','الأبواب'],['hood','الكبوت'],['trunk','الشنطة']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const v=carList[carI],state=v.userData.partState||(v.userData.partState={});state[part]=!state[part];v.userData.setPart?.(part,state[part])};partButtons[part]=b;ctrl.appendChild(b)}\\nfunction syncPartButtons(){const v=carList[carI];for(const part of Object.keys(partButtons))partButtons[part].style.display=v?.userData.vehicleParts?.[part]?.length?'':'none'}",
 "conditional moving-body controls"
 )
 replace_once(
