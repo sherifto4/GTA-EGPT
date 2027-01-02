@@ -2,30 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=REDLINE-X-EGYPT-WORLD-v35.html">
 <title>REDLINE-X-EGYPT-WORLD</title>
-<style>html,body{margin:0;background:#10151d;color:#fff;font-family:Tahoma,Arial,sans-serif}body{padding:24px;text-align:center}</style>
 </head>
 <body>
-<p id="status">جاري تحميل اللعبة…</p>
-<script>
-(async()=>{
- try{
-  const response=await fetch('./REDLINE-X-EGYPT-WORLD-v35.html',{cache:'no-store'});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  let html=await response.text();
-  const needle=[ "root.RedlineTraffic={create,buildGraph,TYPES,at,offset};",
-   "})(typeof window!=='undefined'?window:globalThis);",
-   "</scr"+"ipt>" ].join('\n');
-  if(!html.includes(needle))throw new Error('Traffic insertion point not found');
-  const scriptTag='<scr'+'ipt src="redline-traffic.js"></scr'+'ipt>';
-  html=html.replace(needle,needle+'\n'+scriptTag);
-  document.open();document.write(html);document.close();
- }catch(error){
-  document.getElementById('status').textContent='تعذر تشغيل اللعبة: '+error.message;
-  console.error(error);
- }
-})();
-</script>
+<p>جاري فتح اللعبة… <a href="REDLINE-X-EGYPT-WORLD-v35.html">اضغط هنا إذا لم تفتح تلقائياً</a></p>
 </body>
 </html>
