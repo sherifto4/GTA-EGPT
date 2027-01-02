@@ -4,6 +4,7 @@ on:
     branches: [vehicle-glb-assets]
     paths:
       - 'redline-vehicle-models.js'
+      - 'assets/vehicles/vehicle-manifest.json'
       - 'scripts/integrate_vehicle_glb.py'
       - '.github/workflows/vehicle-glb-integration.yml'
 concurrency:
@@ -48,8 +49,13 @@ jobs:
           manifest = json.loads(Path("assets/vehicles/vehicle-manifest.json").read_text(encoding="utf-8"))
           vehicles = manifest.get("vehicles", [])
           if len(vehicles) != 9:
-              raise SystemExit(f"Expected 9 GLB vehicles, found {len(vehicles)}")
+              raise SystemExit(f"Expected 9 registered GLB vehicles, found {len(vehicles)}")
+          slots = [vehicle.get("slot") for vehicle in vehicles]
+          if len(set(slots)) != len(slots) or any(not isinstance(slot, int) or slot < 0 for slot in slots):
+              raise SystemExit("Vehicle manifest slots must be unique non-negative integers")
           for vehicle in vehicles:
+              if not vehicle.get("id") or not isinstance(vehicle.get("enabled"), bool):
+                  raise SystemExit("Every vehicle needs an id and an enabled boolean")
               path = Path("assets/vehicles") / vehicle["file"]
               if not path.is_file():
                   raise SystemExit(f"Missing GLB file: {path}")
