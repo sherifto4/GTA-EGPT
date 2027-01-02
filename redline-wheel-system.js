@@ -28,7 +28,7 @@ export function createWheelRig(THREE,root,entry={}){
  });
  if(!found.length)return{wheels:[],steer:0,steerLimit:STEER_LIMITS[entry.class]||.48,entry};
  const minZ=Math.min(...found.map(w=>w.world.z)),maxZ=Math.max(...found.map(w=>w.world.z));
- const middle=(minZ+maxZ)/2;
+ const middle=(minZ+maxZ)/2,centerX=found.reduce((sum,w)=>sum+w.world.x,0)/found.length;
  const wheels=[];
  for(const item of found){
   const node=item.node,parent=node.parent;if(!parent)continue;
@@ -44,7 +44,8 @@ export function createWheelRig(THREE,root,entry={}){
   if(node.userData.redlineWheelSpinNode&&parent.userData.wheelPivot){pivot=parent;baseY=pivot.position.y}
   else{const localPosition=node.position.clone();pivot=new THREE.Group();pivot.name=(node.name||'wheel')+'__REDLINE_PIVOT';pivot.position.copy(localPosition);pivot.userData.wheelPivot=true;parent.remove(node);node.position.set(0,0,0);parent.add(pivot);pivot.add(node);node.userData.redlineWheelSpinNode=true;baseY=pivot.position.y}
   const role=item.role==='front'||item.role==='rear'?item.role:(item.world.z>=middle?'front':'rear');
-  wheels.push({node,pivot,baseQuaternion,baseScale,baseY,radius,axisSign,front:role==='front',spin:0,suspension:0});
+  const side=item.world.x>=centerX?1:-1,travelIndex=role==='front'?(side>0?0:1):(side>0?2:3);
+  wheels.push({node,pivot,baseQuaternion,baseScale,baseY,radius,axisSign,front:role==='front',side,travelIndex,spin:0,suspension:0});
  }
  const className=entry.class||'car';
  return{wheels,steer:0,steerLimit:STEER_LIMITS[className]||.48,entry,forwardAxis:'+Z'};
@@ -61,7 +62,7 @@ export function updateWheelRig(rig,{speed=0,steer=0,dt=0,wheelTravel=null}={}){
   const spinQ=new w.node.quaternion.constructor().setFromAxisAngle(new w.node.position.constructor(1,0,0),w.spin);
   w.node.quaternion.multiply(spinQ);
   w.pivot.rotation.y=w.front?rig.steer:0;
-  const desired=travel?clamp(Number(travel[i])||0,-.08,.08):0;
+  const desired=travel?clamp(Number(travel[w.travelIndex])||0,-.08,.08):0;
   w.suspension+=(desired-w.suspension)*(1-Math.exp(-18*h));
   w.pivot.position.y=w.baseY+w.suspension;
  }
