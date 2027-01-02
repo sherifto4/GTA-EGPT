@@ -22,7 +22,7 @@ export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22,manife
    if(hoodRx.test(name))hoods.push({node:o,base:o.rotation.clone()});if(trunkRx.test(name))trunks.push({node:o,base:o.rotation.clone()})});
   root.userData.vehicle=true;scene.add(root);const mixer=base.animations.length?new THREE.AnimationMixer(root):null;if(mixer)for(const clip of base.animations)mixer.clipAction(clip).play();
   return{root,wheels,doors,hoods,trunks,entry,lastHeading:null,mixer}}
- function choose(car){const allowed=trafficClasses[car.type]||trafficClasses[0],candidates=entries.filter(e=>allowed.includes(e.class)),pool=candidates.length?candidates:entries;return pool.length?pool[Math.abs((car.id||1)*37+(car.type||0)*11)%pool.length]:null}
+ function choose(car){const allowed=trafficClasses[car.type]||trafficClasses[0],enabled=entries.filter(e=>e.enabled!==false),candidates=enabled.filter(e=>allowed.includes(e.class)),pool=candidates.length?candidates:enabled;return pool.length?pool[Math.abs((car.id||1)*37+(car.type||0)*11)%pool.length]:null}
  function take(entry){const list=pools.get(entry.id),v=list?.pop();if(v){v.root.visible=true;return v}return make(entry)}
  function release(v){v.root.visible=false;let list=pools.get(v.entry.id);if(!list)pools.set(v.entry.id,list=[]);list.push(v)}
  function sync(cars,dt,focusX,focusZ,radius){if(!registryStarted){registryStarted=true;registry().then(()=>{registryLoaded=true}).catch(e=>console.error('[Vehicle registry]',e));return}if(!registryLoaded)return;
@@ -38,7 +38,6 @@ export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22,manife
  function setPart(car,part,open){const v=active.get(car);if(!v)return false;const list=part==='doors'?v.doors:part==='hood'?v.hoods:part==='trunk'?v.trunks:[];if(!list.length)return false;
   for(const p of list){p.node.rotation.copy(p.base);if(open){if(part==='doors')p.node.rotation.y+=.85*(p.side||1);else p.node.rotation.x+=part==='hood'?.55:-.55}}return true}
  async function loadAll(){await registry();return Promise.all(entries.map(load))}
- function setEnabled(id,enabled){const e=entries.find(v=>v.id===id);if(!e)return false;e.enabled=!!enabled;return true}
  function dispose(){for(const v of active.values())scene.remove(v.root);for(const list of pools.values())for(const v of list)scene.remove(v.root);active.clear();pools.clear()}
- return{sync,setPart,loadAll,dispose,registry,get entries(){return entries.slice()},setEnabled,files:()=>entries.map(e=>e.file)}
+ return{sync,setPart,loadAll,dispose,registry,get entries(){return entries.slice()},files:()=>entries.map(e=>e.file)}
 }
