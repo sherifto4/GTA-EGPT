@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "format": "glb",
+  "loader": "redline-vehicles.js using Three.js GLTFLoader",
+  "vehicles": [
+    {
+      "id": "school-bus",
+      "file": "school-bus.glb",
+      "class": "bus"
+    },
+    {
+      "id": "fire-engine",
+      "file": "fire-engine.glb",
+      "class": "emergency"
+    },
+    {
+      "id": "police-pursuit-saloon",
+      "file": "police-pursuit-saloon.glb",
+      "class": "police"
+    },
+    {
+      "id": "city-taxi",
+      "file": "city-taxi.glb",
+      "class": "taxi"
+    },
+    {
+      "id": "champagne-grand-coupe",
+      "file": "champagne-grand-coupe.glb",
+      "class": "car"
+    },
+    {
+      "id": "silver-long-tail",
+      "file": "silver-long-tail.glb",
+      "class": "car"
+    },
+    {
+      "id": "orange-track-special",
+      "file": "orange-track-special.glb",
+      "class": "sports"
+    },
+    {
+      "id": "slate-shark-supercar",
+      "file": "slate-shark-supercar.glb",
+      "class": "sports"
+    },
+    {
+      "id": "steel-blue-fastback",
+      "file": "steel-blue-fastback.glb",
+      "class": "car"
+    }
+  ],
+  "rendering": "real-glb-only",
+  "maxVisibleDefault": 30
+}
