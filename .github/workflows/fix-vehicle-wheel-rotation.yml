@@ -1,0 +1,51 @@
+name: Repair GLB wheel animation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/fix_vehicle_wheel_rotation.py'
+      - '.github/workflows/fix-vehicle-wheel-rotation.yml'
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Patch the main game file
+        run: python scripts/fix_vehicle_wheel_rotation.py
+      - name: Validate embedded JavaScript
+        run: |
+          python - <<'PY'
+          import re, subprocess, tempfile
+          from pathlib import Path
+          html = Path("REDLINE-X-EGYPT-WORLD-v35.html").read_text(encoding="utf-8")
+          blocks = re.findall(r'<script([^>]*)>(.*?)</script>', html, flags=re.I | re.S)
+          inline = [(a, c) for a, c in blocks if c.strip() and "importmap" not in a.lower()]
+          with tempfile.TemporaryDirectory() as folder:
+              for i, (attrs, code) in enumerate(inline):
+                  suffix = ".mjs" if "module" in attrs.lower() else ".js"
+                  p = Path(folder) / f"inline-{i}{suffix}"
+                  p.write_text(code, encoding="utf-8")
+                  subprocess.run(["node", "--check", str(p)], check=True)
+          for needle in ("spinWheel(w,player.speed*dt", "spinWheel(w,(t.speed||0)*dt", "spinWheel(w,(c.v||0)*dt"):
+              if needle not in html:
+                  raise SystemExit("Missing expected wheel integration: " + needle)
+          print(f"Validated {len(inline)} inline JavaScript blocks and all three wheel paths.")
+          PY
+      - name: Commit repaired game file to main
+        run: |
+          if git diff --quiet; then
+            echo "No wheel changes were needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add REDLINE-X-EGYPT-WORLD-v35.html
+          git commit -m "Fix GLB wheel rotation for player and traffic"
+          git push origin HEAD:refs/heads/main
