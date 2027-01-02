@@ -4,6 +4,7 @@ on:
     branches: [vehicle-glb-assets]
     paths:
       - 'redline-vehicle-models.js'
+      - 'redline-wheel-system.js'
       - 'assets/vehicles/vehicle-manifest.json'
       - 'scripts/integrate_vehicle_glb.py'
       - '.github/workflows/vehicle-glb-integration.yml'
@@ -53,6 +54,10 @@ jobs:
               raise SystemExit("Vehicle manifest must be marked as the source of truth")
           if "vehicle-manifest.json" not in html:
               raise SystemExit("Main game HTML is not connected to the central vehicle manifest")
+          if "redline-wheel-system.js" not in html or "updateWheelRig(" not in html:
+              raise SystemExit("Main game HTML is not connected to the shared wheel rig")
+          if not Path("redline-wheel-system.js").is_file():
+              raise SystemExit("Shared wheel rig module is missing")
           forbidden = ("// your two GLB cars, embedded", "Z2xURgIAAAAQ", "function vehicle(type,color){", "function hero(){", "drawCar(0,0,-Math.PI/2,PLAYER_COL)", "geometry(CUR.plain)")
           if any(token in html for token in forbidden):
               raise SystemExit("Embedded or procedural vehicle model code remains in the main HTML")
