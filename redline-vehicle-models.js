@@ -91,6 +91,7 @@ export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22}) {
       let v=active.get(c);
       if(!v){const index=choose(c);if(!loaded.has(index)){load(index);continue;}v=pool.pop();
         if(v&&v.index!==index){scene.remove(v.root);v=null;}if(!v)v=make(index);if(!v)continue;
+        v.lastX=v.lastZ=v.lastHeading=null;for(const w of v.parts.wheel){w.spin=0;w.node.quaternion.copy(w.baseQ);w.node.position.copy(w.localPosition);}
         setClosed(v);v.root.visible=true;active.set(c,v);}
       v.root.position.set(c.x,c.dy??c.y??0,c.z);v.root.rotation.order='YXZ';v.root.rotation.set(c.rx||0,c.h||0,c.rz||0);
       let dh=0;if(v.lastHeading!==null)dh=Math.atan2(Math.sin((c.h||0)-v.lastHeading),Math.cos((c.h||0)-v.lastHeading));v.lastHeading=c.h||0;
