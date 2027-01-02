@@ -28,29 +28,38 @@ jobs:
           python - <<'PY'
           import json
           import re
+          import struct
           import subprocess
           import tempfile
           from pathlib import Path
 
           html = Path("REDLINE-X-EGYPT-WORLD-v35.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, flags=re.I)
-          inline = [script for script in scripts if script.strip()]
+          blocks = re.findall(r'<script(?P<attrs>[^>]*)>(?P<code>[\\s\\S]*?)</script>', html, flags=re.I)
+          inline = [(attrs, code) for attrs, code in blocks if code.strip() and "importmap" not in attrs.lower()]
           if not inline:
-              raise SystemExit("No inline game scripts found")
+              raise SystemExit("No inline JavaScript blocks found")
           with tempfile.TemporaryDirectory() as folder:
-              for index, script in enumerate(inline):
-                  path = Path(folder) / f"inline-{index}.mjs"
-                  path.write_text(script, encoding="utf-8")
+              for index, (attrs, code) in enumerate(inline):
+                  suffix = ".mjs" if "module" in attrs.lower() else ".js"
+                  path = Path(folder) / f"inline-{index}{suffix}"
+                  path.write_text(code, encoding="utf-8")
                   subprocess.run(["node", "--check", str(path)], check=True)
 
           manifest = json.loads(Path("assets/vehicles/vehicle-manifest.json").read_text(encoding="utf-8"))
           vehicles = manifest.get("vehicles", [])
           if len(vehicles) != 9:
               raise SystemExit(f"Expected 9 GLB vehicles, found {len(vehicles)}")
-          missing = [v["file"] for v in vehicles if not (Path("assets/vehicles") / v["file"]).is_file()]
-          if missing:
-              raise SystemExit("Missing GLB files: " + ", ".join(missing))
-          print(f"Validated {len(inline)} inline scripts and {len(vehicles)} GLB assets.")
+          for vehicle in vehicles:
+              path = Path("assets/vehicles") / vehicle["file"]
+              if not path.is_file():
+                  raise SystemExit(f"Missing GLB file: {path}")
+              data = path.read_bytes()
+              if len(data) < 12:
+                  raise SystemExit(f"Truncated GLB file: {path}")
+              magic, version, declared_length = struct.unpack("<4sII", data[:12])
+              if magic != b"glTF" or version != 2 or declared_length != len(data):
+                  raise SystemExit(f"Invalid GLB v2 header/length: {path}")
+          print(f"Validated {len(inline)} JavaScript blocks and all {len(vehicles)} GLB v2 assets.")
           PY
       - name: Commit integration
         run: |
