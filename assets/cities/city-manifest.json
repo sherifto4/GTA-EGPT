@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "sourceOfTruth": true,
+  "cities": [
+    {
+      "id": "egypt-world",
+      "name": "REDLINE-X Egypt World",
+      "enabled": true,
+      "regions": ["cairo", "nile", "desert", "mega-city", "alexandria"],
+      "roadsModule": "./cities/egypt/roads.js",
+      "status": "partial-extraction",
+      "notes": "The shared traffic road builder is externalized. City geometry and some region-specific road construction remain in the main HTML and are not yet plug-in independent."
+    }
+  ]
+}
