@@ -72,9 +72,9 @@ export function createVehicleRenderer(THREE,scene,options={}){
    if(trunkRE.test(name))trunks.push({node:o,base:o.rotation.clone()});
   });
   let mixer=null;if(rec.animations.length){mixer=new THREE.AnimationMixer(model);for(const clip of rec.animations)mixer.clipAction(clip).play()}
-  const v={group,wheels,doors,hoods,trunks,mixer,spin:0,key:rec.key};instances.set(car,v);return v;
+  const v={group,wheels,doors,hoods,trunks,mixer,spin:0,key:rec.key,lastSeen:Date.now()};instances.set(car,v);return v;
  }
- function removeUnused(active){for(const [car,v] of instances)if(!active.has(car)){v.group.visible=false}}
+ function removeUnused(active){const now=Date.now();for(const [car,v] of instances)if(!active.has(car)){v.group.visible=false;if(now-v.lastSeen>12000){scene.remove(v.group);instances.delete(car)}}}
  function draw(cars,focus,radius,dt){
   const active=new Set(),visible=cars.filter(c=>!c.ext&&Math.hypot(c.x-focus.x,c.z-focus.z)<=radius)
     .sort((a,b)=>Math.hypot(a.x-focus.x,a.z-focus.z)-Math.hypot(b.x-focus.x,b.z-focus.z)).slice(0,maxVisible);
@@ -83,7 +83,7 @@ export function createVehicleRenderer(THREE,scene,options={}){
    if(!rec){load(key);if(inst){inst.group.visible=false;instances.delete(car);scene.remove(inst.group)}continue}
    if(inst&&inst.key!==key){scene.remove(inst.group);instances.delete(car);inst=null}
    if(!inst)inst=createInstance(car,rec);
-   active.add(car);inst.group.visible=true;
+   active.add(car);inst.lastSeen=Date.now();inst.group.visible=true;
    inst.group.position.set(car.x,car.dy+.015,car.z);
    inst.group.rotation.set(car.rx||0,car.h||0,car.rz||0,'YXZ');
    inst.spin+=Math.max(0,car.v||0)*Math.min(dt||0,.05)/rec.wheelRadius;
