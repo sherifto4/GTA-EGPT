@@ -2710,7 +2710,7 @@ let alexJob=null;
 for(const[k,name]of[['world','العالم كله'],['alex','الإسكندرية'],['gate','مدخل إسكندرية'],['road','الصحراوي']])button(name,()=>{if(driving)$('drive').click();ensureAlex();setView(k)});
 {const land=new THREE.Mesh(new THREE.PlaneGeometry(16000,16000),std({color:0xc4a878,vertexColors:false}));land.rotation.x=-Math.PI/2;land.position.set(-2500,-1,-2500);scene.add(land)}
 function ensureAlex(){if(!ALEX&&!alexJob)alexJob=buildAlex()}
-function pumpAlex(){if(!alexJob)return;const r=alexJob.next();if(!r.done)return;alexJob=null;ALEX=r.value;ALEX.city.rotation.y=ROT;ALEX.city.position.set(OX,0,OZ);ALEX.city.visible=false;scene.add(ALEX.city);ALEX.setNight(night);
+function pumpAlex(){if(!alexJob)return;const r=alexJob.next();if(!r.done)return;alexJob=null;ALEX=r.value;if(window.REDLINE_APPLY_ALEX)window.REDLINE_APPLY_ALEX(ALEX);ALEX.city.rotation.y=ROT;ALEX.city.position.set(OX,0,OZ);ALEX.city.visible=false;scene.add(ALEX.city);ALEX.setNight(night);
  ALEX.loadCars().then(l=>{for(const k of l){k.visible=false;scene.add(k);carList.push(k)}}).catch(e=>console.error(e))}
 let spot=0;const SPOTS=[2,450,1100,LD+60,-1];
 button('المدينة الجديدة',()=>{if(driving)$('drive').click();ensureMega();target.splice(0,3,MEGA_C.x,0,MEGA_C.z);Object.assign(sph,{r:1500,ph:.85,th:0})});
@@ -2746,7 +2746,7 @@ function updateWorld(dt){
   if(show){ALEX.waves.offset.x+=dt*.012;ALEX.waves.offset.y+=dt*.02;
    const L=AS1-AS0;me.s=n.q??AS0-999;me.off=n.q===null?99:n.off;
    for(const t of ALEX.traffic){let gap=1e9;for(const o of[...ALEX.traffic,me]){if(o===t||Math.abs(o.off-t.off)>2)continue;const g=(((o.s-t.s)*t.dir)%L+L)%L;if(g>0&&g<gap)gap=g}
-    t.s+=Math.max(0,Math.min(t.speed*dt,gap-10))*t.dir;if(t.s>AS1)t.s=AS0;if(t.s<AS0)t.s=AS1;ALEX.place(t);
+    t.s+=Math.max(0,Math.min(t.speed*dt,gap-10))*t.dir;if(t.s>AS1)t.s=AS0;if(t.s<AS0)t.s=AS1;ALEX.place(t);for(const w of t.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.abs(t.speed||0)*dt/.46}
     t.m.visible=!driving?sph.r<500:Math.hypot(t.m.position.x-(player.x-OX)*CR+(player.z-OZ)*SR,t.m.position.z-(player.x-OX)*SR-(player.z-OZ)*CR)<350}
    for(const m of ALEX.lod){const b=m.boundingSphere,[x,z]=toWorld(b.center.x,b.center.z);m.visible=driving?Math.hypot(x-player.x,z-player.z)-b.radius<320*(m.userData.thin?.45:1):sph.r<500||sph.r<1500&&b.radius>40&&!m.userData.thin}}}}
 /* ===== مدينة النيل (مدموجة) ===== */
@@ -3286,7 +3286,7 @@ function tickTraffic(dt){
   if(FLEET){for(const p of PAINTS)p.envMapIntensity=night?.35:1.4;
    for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);for(const w of f.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.max(0,c.v||0)*dt/.46;if(w.front)w.node.rotation.y=(c.turn?.t||0)*.35}
     f.m.visible=driving?Math.hypot(c.x-player.x,c.z-player.z)<220:sph.r<2000}}
-  if(ALEX)for(const t of ALEX.traffic)t.m.visible=false;
+  /* Alexandria traffic remains visible with its GLB replacements. */
  }catch(e){console.error(e);aiFailed=true;AI=null}
 }
 {const b=document.createElement('button');b.id='aiTraffic';const names=['الزحمة: مقفولة','الزحمة: متوسطة','الزحمة: عالية','الزحمة: زحمة جدا'],show=()=>{b.textContent=names[aiLevel]};show();
@@ -3440,6 +3440,7 @@ async function loadCairoCars(){
   FLEET=[...cars,...ringCars].map((c,i)=>{const m=cloneVehicle(models[i%models.length]);scene.add(m);return{c,m,k:i%models.length}});
   FLEET.models=models;FLEET.decorate=decorateVehicle;
   if(carMesh){scene.remove(carMesh);carMesh.geometry.dispose();carMesh=null}
+  window.REDLINE_APPLY_ALEX=city=>{for(let i=0;i<city.traffic.length;i++){const t=city.traffic[i],m=t.m;m.clear();m.add(models[(i+5)%models.length].clone(true));decorateVehicle(m)}};if(ALEX)window.REDLINE_APPLY_ALEX(ALEX);
   console.info('[REDLINE] Loaded all '+models.length+' player GLB vehicles');
 }
 function placeFleet(){
