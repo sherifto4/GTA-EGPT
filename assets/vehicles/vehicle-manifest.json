@@ -1,52 +1,116 @@
 {
-  "version": 1,
+  "version": 2,
   "format": "glb",
-  "loader": "redline-vehicles.js using Three.js GLTFLoader",
+  "basePath": "./assets/vehicles/",
+  "sourceOfTruth": true,
   "vehicles": [
     {
       "id": "school-bus",
       "file": "school-bus.glb",
-      "class": "bus"
+      "class": "bus",
+      "slot": 6,
+      "targetLength": 9.5,
+      "enabled": true,
+      "roles": [
+        "player",
+        "traffic"
+      ]
     },
     {
       "id": "fire-engine",
       "file": "fire-engine.glb",
-      "class": "emergency"
+      "class": "emergency",
+      "slot": 7,
+      "targetLength": 7.4,
+      "enabled": true,
+      "roles": [
+        "player",
+        "traffic"
+      ]
     },
     {
       "id": "police-pursuit-saloon",
       "file": "police-pursuit-saloon.glb",
-      "class": "police"
+      "class": "police",
+      "slot": 8,
+      "targetLength": 4.6,
+      "enabled": true,
+      "roles": [
+        "player",
+        "traffic"
+      ]
     },
     {
       "id": "city-taxi",
       "file": "city-taxi.glb",
-      "class": "taxi"
+      "class": "taxi",
+      "slot": 5,
+      "targetLength": 4.5,
+      "enabled": true,
+      "roles": [
+        "player",
+        "traffic"
+      ]
     },
     {
       "id": "champagne-grand-coupe",
       "file": "champagne-grand-coupe.glb",
-      "class": "car"
+      "class": "car",
+      "slot": 0,
+      "targetLength": 4.5,
+      "enabled": true,
+      "roles": [
+        "player",
+        "traffic"
+      ]
     },
     {
       "id": "silver-long-tail",
       "file": "silver-long-tail.glb",
-      "class": "car"
+      "class": "car",
+      "slot": 1,
+      "targetLength": 5,
+      "enabled": true,
+      "roles": [
+        "player",
+        "traffic"
+      ]
     },
     {
       "id": "orange-track-special",
       "file": "orange-track-special.glb",
-      "class": "sports"
+      "class": "sports",
+      "slot": 2,
+      "targetLength": 5.2,
+      "enabled": true,
+      "roles": [
+        "player",
+        "traffic"
+      ]
     },
     {
       "id": "slate-shark-supercar",
       "file": "slate-shark-supercar.glb",
-      "class": "sports"
+      "class": "sports",
+      "slot": 3,
+      "targetLength": 4.8,
+      "enabled": true,
+      "roles": [
+        "player",
+        "traffic"
+      ]
     },
     {
       "id": "steel-blue-fastback",
       "file": "steel-blue-fastback.glb",
-      "class": "car"
+      "class": "car",
+      "slot": 4,
+      "targetLength": 4.7,
+      "enabled": true,
+      "roles": [
+        "player",
+        "traffic"
+      ]
     }
   ],
   "rendering": "real-glb-only",
