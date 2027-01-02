@@ -151,3 +151,14 @@ Integration status:
 Known verification boundary:
 - Source inspection and automated tests can confirm node inventory and signed spin mathematics, but they cannot prove correct visual wheel pivots, steering direction, ground contact, suspension appearance, or absence of mesh clipping in a running browser.
 - The browser/Android drive tests for all nine models and Redmi 12C performance test remain pending. This implementation must remain marked visual-test-pending until those checks are performed.
+
+
+## 8. Automated verification snapshot
+
+- Architecture validation workflow run #29 completed SUCCESS on commit `cc5adf1`.
+- GLB integration workflow run #56 completed SUCCESS on commit `37de900`; the generated main HTML was committed as `21a7ad9`.
+- The integration job syntax-checked the generated inline scripts and validated all nine GLB v2 headers and manifest entries.
+- The architecture job passed the wheel signed-spin, reverse-direction, frame-subdivision, asset-inventory, and renderer integration tests.
+- The generated HTML was re-fetched after integration: it imports `redline-wheel-system.js`, contains three gameplay `updateWheelRig` call sites, and no longer contains the prior fixed-radius player or one-way traffic wheel expressions.
+
+These results verify code structure and mathematical wheel-spin behavior. They do not constitute a visual drive test. Wheel pivot placement, spin-axis appearance, steering direction, suspension travel, ground contact, clipping, and Android frame-time performance still require browser/device validation.
