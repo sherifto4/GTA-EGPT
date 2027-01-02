@@ -114,22 +114,6 @@ const TYPES=[
  {n:'truck',w:.06,len:7.4,top:.7,col:[0x2f7d4f,0x8a5a34,0x2f6fb0,0xc8332c]},
  {n:'bus',w:.04,len:9.5,top:.75,col:[0x2477c9,0xf0f0f0,0xc0392b]}];
 
-function geometries(T){
- const make=parts=>{const P=[],N=[],C=[],c=new T.Color();
-  for(const[w,h,l,x,y,z,col]of parts){const g=new T.BoxGeometry(w,h,l).toNonIndexed();g.translate(x,y,z);c.setHex(col);
-   P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);for(let i=0;i<g.attributes.position.count;i++)C.push(c.r,c.g,c.b);g.dispose()}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g};
- const W=0xffffff,G=0x24323f,K=0x0c0c0d,Y=0xfff2b0,R=0xff2a1f;
- const wheels=(x,zs,s)=>zs.flatMap(z=>[-x,x].map(v=>[.3,s,s,v,s/2,z,K]));
- const lights=(x,y,f,b)=>[[.35,.18,.08,-x,y,f,Y],[.35,.18,.08,x,y,f,Y],[.35,.18,.08,-x,y,b,R],[.35,.18,.08,x,y,b,R]];
- const sedan=[[1.9,.6,4.4,0,.68,0,W],[1.74,.55,2.3,0,1.24,-.25,G],[1.7,.1,1.75,0,1.56,-.3,W],...wheels(.9,[-1.4,1.4],.66),...lights(.62,.74,2.22,-2.22)];
- return[make(sedan),
-  make([...sedan,[1.92,.14,3.4,0,.8,0,K],[.6,.22,.3,0,1.72,-.3,0xffc400]]),
-  make([[2,1.5,5.2,0,1.15,0,W],[2.03,.55,4.1,0,1.55,-.2,G],[1.8,.7,.08,0,1.5,2.6,G],[2.04,.14,5.22,0,.9,0,0x1f5fbf],...wheels(.95,[-1.7,1.7],.7),...lights(.65,.75,2.62,-2.62)]),
-  make([[1.4,.5,2.6,0,.65,-.1,W],[1.3,.8,1.2,0,1.25,-.6,G],[1.45,.12,2.2,0,1.9,-.3,0x222222],[.08,1,.08,-.6,1.4,.7,K],[.08,1,.08,.6,1.4,.7,K],...wheels(.68,[-.9],.55),[.3,.55,.55,0,.28,1.15,K],...lights(.4,.65,1.22,-1.42)]),
-  make([[2.2,1.7,1.9,0,1.5,2.7,W],[2,.6,.08,0,1.9,3.66,G],[2.3,1.9,5,0,1.75,-1.1,0xd8d2c4],[2,.35,7.2,0,.75,0,0x333333],...wheels(1.05,[-2.6,-1.2,2.6],.9),...lights(.75,.9,3.67,-3.62)]),
-  make([[2.4,2.3,9.5,0,1.75,0,W],[2.43,.8,8.2,0,2.25,-.2,G],[2.2,1.1,.08,0,2.15,4.76,G],...wheels(1.12,[-3,3],.95),...lights(.8,.9,4.77,-4.77)])]}
-
 /* ---------------- simulation ---------------- */
 function create(opt){
  const T=opt.THREE,scene=opt.scene;let seed=opt.seed||1234;
@@ -295,18 +279,19 @@ function create(opt){
   focus.fresh=false}
 
  /* ---------------- drawing ---------------- */
- let meshes=null,lamps=null,poles=null,dummy=null,tint=null;const MAX=900,SIGMAX=400;
+ let lamps=null,poles=null,dummy=null,tint=null,vehicleRenderer=null,vehicleRendererLoading=false;const SIGMAX=400;
  function initMeshes(){
-  dummy=new T.Object3D();tint=new T.Color();const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.25});
+  dummy=new T.Object3D();tint=new T.Color();
   const inst=(g,m,n)=>{const im=new T.InstancedMesh(g,m,n);im.frustumCulled=false;im.count=0;im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.setColorAt(0,tint.setHex(0xffffff));scene.add(im);return im};
-  meshes=geometries(T).map(g=>inst(g,mat,MAX));
   poles=inst(new T.BoxGeometry(.25,5,.25).translate(0,2.5,0),new T.MeshStandardMaterial({color:0x2a2e33}),SIGMAX);
-  lamps=inst(new T.BoxGeometry(.65,.65,.65).translate(0,5.2,0),new T.MeshBasicMaterial({toneMapped:false}),SIGMAX)}
- function draw(radius){
-  const count=TYPES.map(()=>0);
-  if(radius)for(const c of cars){if(c.ext||H(c.x-focus.x,c.z-focus.z)>radius)continue;const m=meshes[c.type],i=count[c.type]++;if(i>=MAX)continue;
-   dummy.position.set(c.x,c.dy+.01,c.z);dummy.rotation.set(c.rx,c.h,c.rz,'YXZ');dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,tint.setHex(c.color))}
-  meshes.forEach((m,t)=>{m.count=Math.min(count[t],MAX);m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true});
+  lamps=inst(new T.BoxGeometry(.65,.65,.65).translate(0,5.2,0),new T.MeshBasicMaterial({toneMapped:false}),SIGMAX);
+  vehicleRendererLoading=true;
+  import('./redline-vehicles.js').then(m=>{vehicleRenderer=m.createVehicleRenderer(T,scene,{maxVisible:30})})
+   .catch(e=>console.error('[REDLINE] GLB vehicle renderer unavailable',e))
+   .finally(()=>{vehicleRendererLoading=false});
+ }
+ function draw(radius,dt){
+  if(vehicleRenderer&&radius)vehicleRenderer.draw(cars,focus,radius,dt);
   let n=0;if(radius)for(const node of G.signals){if(H(node.x-focus.x,node.z-focus.z)>radius)continue;
    for(const e of node.inn){if(n>=SIGMAX)break;const q=lanePoint(e,Math.max(0,e.L-e.t1),e.hw+.7);
     dummy.position.set(q[0],q[2],q[1]);dummy.rotation.set(0,0,0);dummy.updateMatrix();poles.setMatrixAt(n,dummy.matrix);lamps.setMatrixAt(n,dummy.matrix);
@@ -315,7 +300,7 @@ function create(opt){
 
  /* o:{x,z,radius,player:{x,z}|null,dynamic:[...],draw:metres(0 = hidden),adapt:boolean} */
  function update(dt,o){
-  if(!G.edges.length)return;if(T&&!meshes)initMeshes();
+  if(!G.edges.length)return;if(T&&!lamps)initMeshes();
   const jump=H(o.x-focus.x,o.z-focus.z)>250||focus.r===undefined;
   focus.fresh=focus.fresh||jump||!cars.length;focus.x=o.x;focus.z=o.z;focus.r=o.radius;focus.px=o.player?o.player.x:1e9;focus.pz=o.player?o.player.z:1e9;
   /* lighten the load on slow devices */
@@ -325,7 +310,7 @@ function create(opt){
   const steps=Math.max(1,Math.ceil(Math.min(dt,.1)/.05)),h=Math.min(dt,.1)/steps;
   for(let k=0;k<steps;k++){time+=h;buckets();for(const c of cars)if(!c.swing)step(c,h);for(const c of cars)pose(c,h)}
   if(o.ground)for(const c of cars)o.ground(c);
-  if(meshes)draw(o.draw)}
+  if(lamps)draw(o.draw,dt)}
 
  return{setRoads,setObstacles,update,stats,levels:LEVELS,
   get level(){return level},set level(v){level=v;spawnT=0;if(focus)focus.fresh=true},
