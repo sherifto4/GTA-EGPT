@@ -59,3 +59,5 @@ once(
 
 path.write_text(s, encoding="utf-8")
 print("Patched player, Alexandria, and FLEET GLB wheel animation.")
+
+# Re-run trigger after workflow registration.
