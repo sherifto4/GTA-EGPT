@@ -3219,6 +3219,7 @@ function updateCars(){
 /* ===== ملامسة الأرض (ground contact) ===== */
 const GR=RedlineGround.create(),gPlayer={},gBottom=new WeakMap();let gRoad=0,gClock=0,gFrame=0,gDt=.016,gFailed=false;
 const G_SPEC=[{wb:2.7,tr:1.75},{wb:2.7,tr:1.75},{wb:3.3,tr:1.9},{wb:1.9,tr:1.36},{wb:4.6,tr:2.1},{wb:6,tr:2.24}];  /* car taxi micro tuk truck bus */
+const PLAYER_G_SPEC=[G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[1],G_SPEC[5],G_SPEC[4],G_SPEC[0]];
 function gTag(){for(const o of[...carList,myCar,carMesh,...(FLEET?FLEET.map(f=>f.m):[]),...PARKED.map(p=>p.m),...(ALEX?ALEX.traffic.map(t=>t.m):[])])if(o)o.userData.vehicle=true;
  if(typeof me!=='undefined'&&me.m)me.m.userData.vehicle=true}
 /* lowest point of a model under its origin, so any model sits on its own tyres */
@@ -3242,14 +3243,14 @@ function tickGround(dt){
   if(gPlayer.y!==undefined){
    if(!road){ref=gPlayer.y;up=1.2;floor=undefined}                          /* sand: follow the terrain we are on */
    else if(Math.abs(gPlayer.y-gRoad)<1.5)ref=Math.max(gPlayer.y,gRoad)}
-  const pose=GR.solve(player.x,player.z,player.h,G_SPEC[0],ref,up,floor);
+  const pose=GR.solve(player.x,player.z,player.h,PLAYER_G_SPEC[car.kind]||G_SPEC[0],ref,up,floor);
   GR.settle(gPlayer,pose,dt);
   py=gPlayer.y;
   k.rotation.order='YXZ';
   k.position.y=gPlayer.y-gLow(k)+Math.max(-.06,sus.y);                      /* existing bump springs stay on top */
   k.rotation.x=gPlayer.pitch+sus.p;k.rotation.z=gPlayer.roll+sus.r;
   for(const p of PARKED){if(p.gt!==undefined&&(p.gt-=dt)>0)continue;p.gt=1;const m=p.m;
-   const q=GR.solve(m.position.x,m.position.z,m.rotation.y,G_SPEC[0],m.position.y,1.2);m.rotation.order='YXZ';m.position.y=q.y;m.rotation.x=q.pitch;m.rotation.z=q.roll}
+   const q=GR.solve(m.position.x,m.position.z,m.rotation.y,PLAYER_G_SPEC[p.k]||G_SPEC[0],m.position.y,1.2);m.rotation.order='YXZ';m.position.y=q.y;m.rotation.x=q.pitch;m.rotation.z=q.roll}
  }catch(e){console.error(e);gFailed=true}
 }
 let AI=null,aiFailed=false,aiMega=false,aiFleet=null,aiLocal=[],aiLevel=2;
@@ -3432,16 +3433,16 @@ async function loadCairoCars(){
     const root=new THREE.Group();root.add(model);root.scale.setScalar(LENGTHS[i]/Math.max(size.x,size.z));
     decorateVehicle(root);models.push(root);
   }
-  // The player garage contains all nine independently selectable real GLB models.
-  myCar.clear();myCar.add(models[0].clone());decorateVehicle(myCar);
-  carList=[myCar];
-  for(let i=1;i<models.length;i++){const group=cloneVehicle(models[i]);group.visible=false;scene.add(group);carList.push(group)}
-  // Traffic vehicles use the same nine assets, without sharing the player's instance.
+  // One active player root; the nine source models are shared as immutable templates.
+  myCar.clear();myCar.add(models[0].clone(true));decorateVehicle(myCar);
+  carList=[myCar];carI=0;car.kind=car.kind??0;
+  // Traffic gets independent instances, while the player garage swaps only its own root.
   FLEET=[...cars,...ringCars].map((c,i)=>{const m=cloneVehicle(models[i%models.length]);scene.add(m);return{c,m,k:i%models.length}});
   FLEET.models=models;FLEET.decorate=decorateVehicle;
   if(carMesh){scene.remove(carMesh);carMesh.geometry.dispose();carMesh=null}
+  refreshPlayerCarButton();syncPartButtons();
   window.REDLINE_APPLY_ALEX=city=>{for(let i=0;i<city.traffic.length;i++){const t=city.traffic[i],m=t.m;m.clear();m.add(models[(i+5)%models.length].clone(true));decorateVehicle(m)}};if(ALEX)window.REDLINE_APPLY_ALEX(ALEX);
-  console.info('[REDLINE] Loaded all '+models.length+' player GLB vehicles');
+  console.info('[REDLINE] Loaded all '+models.length+' independently drivable GLB vehicles');
 }
 function placeFleet(){
   for(const p of PAINTS)p.envMapIntensity=night?.35:1.4;
@@ -3529,8 +3530,8 @@ enter.onclick=()=>{const f=near;if(!f)return;
     const old=FLEET.models[car.kind].clone();old.position.set(player.x,py,player.z);old.rotation.y=player.h;scene.add(old);PARKED.push({m:old,k:car.kind});
     player.x=f.m.position.x;player.z=f.m.position.z;player.h=f.m.rotation.y;
     car.kind=f.k;myCar.clear();const m=FLEET.models[f.k].clone();m.traverse(o=>{if(o.isMesh)o.castShadow=true});myCar.add(m);FLEET.decorate(myCar);
-    scene.remove(f.m);for(const l of[FLEET,PARKED]){const i=l.indexOf(f);if(i>=0)l.splice(i,1)}
-    carList[carI].visible=false;carI=0;myCar.visible=true}
+    if(f.ai&&AI){AI.remove(f.ai);f.ai.owner=null;f.ai.gone=true;}scene.remove(f.m);for(const l of[FLEET,PARKED]){const i=l.indexOf(f);if(i>=0)l.splice(i,1)}
+    carList[carI].visible=false;carI=0;myCar.visible=true;refreshPlayerCarButton();syncPartButtons()}
   player.speed=0;car.gear=1;car.steer=0;camH=player.h;
   if(!driving)$('drive').click()};
 setView('air');
