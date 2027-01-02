@@ -317,5 +317,17 @@ source = source.replace("const me={m:hero(),s:-60,off:6,v:0};", "const me={m:mak
 source = source.replace("// your two GLB cars, embedded\n", "")
 source = source.replace("// hero sedan (original design)\n", "")
 
+
+replace_once(
+"const me={s:0,off:0};\\nCUR={plain:[]};drawCar(0,0,-Math.PI/2,PLAYER_COL);\\nconst myCar=new THREE.Group();myCar.add(new THREE.Mesh(geometry(CUR.plain),std({roughness:.4,metalness:.2})));scene.add(myCar);carList=[myCar];",
+"const me={s:0,off:0};\\nconst myCar=new THREE.Group();myCar.userData.vehicle=true;scene.add(myCar);carList=[myCar];",
+"remove procedural player placeholder car"
+)
+replace_once(
+"/* السيارات المتحركة: نفس الأشكال، تتحدث كل إطار */\\nlet carMesh=null;\\nfunction updateCars(){\\n if(AI){if(carMesh)carMesh.visible=false;return}\\n if(FLEET){placeFleet();return}\\n CUR={plain:[]};\\n for(const c of cars){const x=c.axis==='h'?c.pos:c.lane,z=c.axis==='h'?c.lane:c.pos;\\n  const rot=c.axis==='h'?(c.dir>0?0:Math.PI):(c.dir>0?-Math.PI/2:Math.PI/2);drawCar(x,z,rot,c.col)}\\n for(const c of ringCars)drawCar(20*Math.cos(c.a),20*Math.sin(c.a),-c.a+Math.PI/2,c.col);\\n if(carMesh)fill3(carMesh.geometry,CUR.plain);\\n else{carMesh=new THREE.Mesh(geometry(CUR.plain),std({roughness:.4,metalness:.2}));carMesh.castShadow=carMesh.receiveShadow=true;carMesh.frustumCulled=false;scene.add(carMesh)}}",
+"let carMesh=null;\\nfunction updateCars(){if(carMesh)carMesh.visible=false}",
+"remove procedural traffic rendering fallback"
+)
+
 path.write_text(source, encoding="utf-8")
 print("Integrated nine GLB player vehicles and traffic fleet.")
