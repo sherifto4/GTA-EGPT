@@ -161,7 +161,7 @@ replace_once(
 )
 replace_once(
 "f.m.rotation.set(c.rx,c.h,c.rz);",
-"f.m.rotation.set(c.rx,c.h,c.rz);updateWheelRig(f.m.userData.wheelRig,{speed:c.v||0,steer:c.turn?.t||0,dt,wheelTravel:c.gp?.travel||null});",
+"f.m.rotation.set(c.rx,c.h,c.rz);updateWheelRig(f.m.userData.wheelRig,{speed:c.v||0,steer:c.turn?.t||0,dt,wheelTravel:c.gp?.travel||null})",
 "traffic wheel spin and front steering"
 )
 control_start = source.find("ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);")
@@ -197,7 +197,7 @@ replace_once(
 )
 replace_once(
 "ALEX.place(t);for(const w of t.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.abs(t.speed||0)*dt/.46}\n    t.m.visible=",
-"ALEX.place(t);updateWheelRig(t.m.userData.wheelRig,{speed:(t.speed||0)*(t.dir||1),steer:0,dt});\n    t.m.visible=",
+"ALEX.place(t);updateWheelRig(t.m.userData.wheelRig,{speed:(t.speed||0)*(t.dir||1),steer:0,dt})\n    t.m.visible=",
 "animate Alexandria GLB traffic wheels"
 )
 replace_once(
