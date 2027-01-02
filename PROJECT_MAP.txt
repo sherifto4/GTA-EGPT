@@ -31,3 +31,4 @@ VALIDATION LIMITS
 - Browser testing is still required for visible wheel direction, steering direction, entering/exiting all vehicle types, and GLB loading.
 - Redmi 12C performance testing is required before claiming mobile performance is acceptable.
 - Never claim GitHub Pages deployment or in-game visual success without checking the workflow and the live game.
+- Latest integration: main commit b49dcbcd22c37b17576c6ef266d141b1acc9eb28 generated the player/traffic wheel rig, nearby AI vehicle takeover, main-branch GLB URLs, and removed the procedural traffic fallback. The vehicle runtime workflow passed; browser visual validation is still outstanding.
