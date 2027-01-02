@@ -6,6 +6,9 @@ on:
       - 'redline-vehicle-models.js'
       - 'scripts/integrate_vehicle_glb.py'
       - '.github/workflows/vehicle-glb-integration.yml'
+concurrency:
+  group: glb-vehicle-integration
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
