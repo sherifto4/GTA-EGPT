@@ -54,6 +54,17 @@ if "const wheelRig=createWheelRig(THREE,group" not in source[start:end]:
     source = source[:start] + decorate + source[end:]
 
 once(
+    "const myCar=new THREE.Group();myCar.add(new THREE.Mesh(geometry(CUR.plain),std({roughness:.4,metalness:.2})));scene.add(myCar);carList=[myCar];",
+    "const myCar=new THREE.Group();myCar.visible=false;scene.add(myCar);carList=[myCar];",
+    "hide procedural player placeholder until GLB loads",
+)
+once(
+    "myCar.clear();myCar.add(models[0].clone(true));decorateVehicle(myCar);",
+    "myCar.clear();myCar.add(models[0].clone(true));decorateVehicle(myCar);myCar.visible=true;",
+    "show first real GLB player vehicle",
+)
+
+once(
     "const BASE='https://raw.githubusercontent.com/sherifto4/GTA-EGPT/vehicle-glb-assets/assets/vehicles/';",
     "const BASE='https://raw.githubusercontent.com/sherifto4/GTA-EGPT/main/assets/vehicles/';",
     "main branch GLB asset URL",
