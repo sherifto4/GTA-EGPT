@@ -27,9 +27,11 @@ patches = [
 ]
 
 for old, new in patches:
+    if new in source:
+        continue
     count = source.count(old)
     if count != 1:
-        raise SystemExit(f"Expected exactly one match, found {count}: {old[:100]}")
+        raise SystemExit(f"Expected exactly one match or an already-applied patch, found {count}: {old[:100]}")
     source = source.replace(old, new, 1)
 
 path.write_text(source, encoding="utf-8")
