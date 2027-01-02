@@ -624,3 +624,15 @@ Target branch head at documentation update: 21a7ad92ff13cf86e08f26374e95135bd223
   the deploy root cause is not available from the returned GitHub Actions data.
 - No browser/manual drive test, wheel-pivot alignment check, or Redmi 12C device
   performance test has been performed. Wheel visuals remain NOT YET VERIFIED.
+
+
+POST-INTEGRATION DOC UPDATE — 2027-01-02
+----------------------------------------
+Before this map refresh, branch head was 87ab6d28a99442318479ed78d977de33f50da486.
+The geometry report was updated after the integration run with the CI result and
+explicit manual-test limitations.
+- Architecture validation run #30: SUCCESS on 35228f7.
+- GLB integration run #56: SUCCESS on 37de900; its generated HTML commit is 21a7ad9.
+- GitHub Pages run #92: FAILURE. The wheel code is committed, but the official Pages
+  deployment is not confirmed and no successful live deployment is claimed.
+- The branch's wheel implementation remains visual-test-pending.
