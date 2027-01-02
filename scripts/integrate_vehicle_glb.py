@@ -181,8 +181,8 @@ replace_once(
 "apply GLB models when Alexandria city is created"
 )
 replace_once(
-"console.info('[REDLINE] Loaded all '+models.length+' player GLB vehicles');",
-"window.REDLINE_APPLY_ALEX=city=>{for(let i=0;i<city.traffic.length;i++){const t=city.traffic[i],m=t.m;m.clear();m.add(models[(i+5)%models.length].clone(true));decorateVehicle(m)}};if(ALEX)window.REDLINE_APPLY_ALEX(ALEX);\n  console.info('[REDLINE] Loaded all '+models.length+' player GLB vehicles');",
+"console.info('[REDLINE] Loaded all '+models.length+' independently drivable GLB vehicles');",
+"window.REDLINE_APPLY_ALEX=city=>{for(let i=0;i<city.traffic.length;i++){const t=city.traffic[i],m=t.m;m.clear();m.add(models[(i+5)%models.length].clone(true));decorateVehicle(m)}};if(ALEX)window.REDLINE_APPLY_ALEX(ALEX);\n  console.info('[REDLINE] Loaded all '+models.length+' independently drivable GLB vehicles');",
 "replace Alexandria traffic with GLB models"
 )
 replace_once(
