@@ -1,21 +1,29 @@
-# Vehicle GLB assets
+# Vehicle assets and registry
 
-The nine original binary GLB vehicle models are stored in this directory and loaded by `redline-vehicles.js`.
+All source vehicle models are independent GLB files in this directory. The single catalogue is `vehicle-manifest.json`.
 
-## Runtime integration
+## Enable or disable a vehicle
 
-- `redline-traffic.js` runs the traffic simulation and delegates vehicle rendering to `redline-vehicles.js`.
-- Models are loaded lazily from this directory through Three.js GLTFLoader.
-- The traffic renderer does not create procedural replacement cars. If a GLB fails to load, that vehicle is not drawn and a console warning is emitted.
-- The renderer limits visible GLB instances to 30 by default for mobile performance. The traffic simulation can continue to manage more vehicles than are drawn.
-- Wheels are animated when the GLB contains nodes with wheel/tire/rim names. Steering is applied to named front wheel nodes when detected.
-- Door, hood and trunk controls are exposed through the traffic API as `setVehiclePart(car, part, open)`; they work only when matching named nodes exist in the GLB.
+Edit only its manifest entry:
 
-## Adding another vehicle
+- `enabled: true` — available to the player garage and eligible for traffic.
+- `enabled: false` — not loaded by the player garage or traffic renderer.
+- `roles` controls where an enabled model may be used: `player`, `traffic`, or both.
+- `slot` is a stable, unique non-negative index. Do not renumber existing vehicles when adding or disabling another model.
+- `targetLength` is the approximate in-game vehicle length in world units.
 
-1. Add the binary `.glb` file here.
-2. Add its filename and ID to `vehicle-manifest.json`.
-3. Add the ID to the appropriate selection group in `redline-vehicles.js`.
-4. Check the model's forward axis and node names before tuning steering or moving-part animation.
+## Add a vehicle
 
-Keep the original GLB files. Do not replace them with procedural geometry.
+1. Put the new `.glb` file in this directory.
+2. Add one entry to `vehicle-manifest.json` with a unique `id`, filename, class, unused stable `slot`, target length, enabled flag, and roles.
+3. Keep the existing slots unchanged.
+4. The player loader and traffic model manager read the same manifest. Do not add model filenames to the main HTML or vehicle manager.
+
+## Separation rules
+
+- City files describe roads, lanes, spawn regions, and traffic routes. They must not own or embed vehicle models.
+- The vehicle registry describes available models and their metadata.
+- The vehicle manager loads and instances models independently of any city.
+- Physics profiles will be attached to each manifest entry in the vehicle-physics phase; city expansion must not require changing vehicle assets or model loading.
+
+The runtime uses real GLB assets only. No procedural replacement vehicle is provided when a GLB is unavailable; failed assets are logged rather than silently replaced.
