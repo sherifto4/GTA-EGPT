@@ -11,7 +11,7 @@ export function createVehicleManager({THREE, GLTFLoader, scene, maxActive=22}) {
   const typeFiles={
     0:[0,1,2,3,4,8], 1:[5], 2:[5], 3:[2,3], 4:[7], 5:[6]
   };
-  const wheelRx=/(wheel|tire|tyre|rim)/i;
+  const wheelRx=/(wheel|tire|tyre|rim)/i,doorRx=/door/i,hoodRx=/(hood|bonnet)/i,trunkRx=/(trunk|boot)/i;
   function choose(car){
     const a=typeFiles[car.type]||typeFiles[0];
     return a[Math.abs((car.id||1)*37+car.type*11)%a.length];
@@ -33,7 +33,7 @@ export function createVehicleManager({THREE, GLTFLoader, scene, maxActive=22}) {
       root.traverse(o=>{
         if(!o.isObject3D||!wheelRx.test(o.name||''))return;
         const p=new THREE.Vector3();o.getWorldPosition(p);
-        wheels.push({node:o,front:p.z>0});
+        wheels.push({node:o,front:p.z>0,base:o.rotation.clone()});
       });
       const model={root,wheels,animations:g.animations||[]};
       loaded.set(index,model);pending.delete(index);return model;
@@ -44,12 +44,18 @@ export function createVehicleManager({THREE, GLTFLoader, scene, maxActive=22}) {
     const base=loaded.get(index);if(!base)return null;
     const modelRoot=base.root.clone(true);
     const root=new THREE.Group();root.add(modelRoot);
-    const wheels=[];
-    modelRoot.traverse(o=>{if(wheelRx.test(o.name||'')){const p=new THREE.Vector3();o.getWorldPosition(p);wheels.push({node:o,front:p.z>0})}});
+    const wheels=[],doors=[],hoods=[],trunks=[];
+    modelRoot.traverse(o=>{
+      const name=o.name||'',p=new THREE.Vector3();o.getWorldPosition(p);
+      if(wheelRx.test(name))wheels.push({node:o,front:p.z>0,base:o.rotation.clone()});
+      if(doorRx.test(name))doors.push({node:o,side:p.x<0?-1:1,base:o.rotation.clone()});
+      if(hoodRx.test(name))hoods.push({node:o,base:o.rotation.clone()});
+      if(trunkRx.test(name))trunks.push({node:o,base:o.rotation.clone()});
+    });
     root.userData.vehicle=true;
     scene.add(root);
     const mixer=base.animations.length?new THREE.AnimationMixer(root):null;if(mixer)for(const clip of base.animations)mixer.clipAction(clip).play();
-    return {root,wheels,index,spin:0,lastHeading:null,mixer};
+    return {root,wheels,doors,hoods,trunks,index,spin:0,lastHeading:null,mixer};
   }
   function sync(cars,dt,focusX,focusZ,radius){
     const visible=cars.filter(c=>!c.dead&&Math.hypot(c.x-focusX,c.z-focusZ)<radius)
@@ -73,9 +79,16 @@ export function createVehicleManager({THREE, GLTFLoader, scene, maxActive=22}) {
       const steer=dt>0?THREE.MathUtils.clamp(dh/dt*.08,-.45,.45):0;
       if(v.mixer)v.mixer.update(dt);
       const speed=Math.max(0,Math.min(45,c.v||0));
-      for(const w of v.wheels){w.node.rotation.x-=speed*dt*.7;if(w.front)w.node.rotation.y=THREE.MathUtils.lerp(w.node.rotation.y,steer,.25)}
+      for(const w of v.wheels){w.node.rotation.copy(w.base);w.node.rotation.x-=speed*dt*.7;if(w.front)w.node.rotation.y+=steer}
     }
   }
+  function setPart(carId,part,open){
+    const v=active.get(carId);if(!v)return false;
+    const list=part==='doors'?v.doors:part==='hood'?v.hoods:part==='trunk'?v.trunks:[];
+    if(!list.length)return false;
+    for(const p of list){p.node.rotation.copy(p.base);if(open){if(part==='doors')p.node.rotation.y+=.85*(p.side||1);else p.node.rotation.x+=part==='hood'?.55:-.55}}
+    return true;
+  }
   function dispose(){for(const v of active.values())scene.remove(v.root);for(const v of pool)scene.remove(v.root);active.clear();pool.length=0}
-  return {sync,loadAll:()=>Promise.all(files.map((_,i)=>load(i))),dispose,files};
+  return {sync,setPart,loadAll:()=>Promise.all(files.map((_,i)=>load(i))),dispose,files};
 }
