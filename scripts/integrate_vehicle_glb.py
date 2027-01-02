@@ -217,25 +217,31 @@ replace_once(
 # Remove Alexandria's embedded GLB payloads and procedural vehicle geometry.
 def replace_region(start_marker, end_marker, replacement, label):
     global source
+    if replacement.strip() and replacement.strip() in source:
+        return
     start_at = source.find(start_marker)
+    if start_at < 0:
+        if not replacement.strip():
+            return
+        raise SystemExit(f"{label}: start boundary not found")
     end_at = source.find(end_marker, start_at + len(start_marker))
-    if start_at < 0 or end_at < 0:
-        raise SystemExit(f"{label}: region boundaries not found")
+    if end_at < 0:
+        raise SystemExit(f"{label}: end boundary not found")
     current = source[start_at:end_at]
-    if replacement.strip() in current:
+    if replacement.strip() and replacement.strip() in current:
         return
     source = source[:start_at] + replacement + source[end_at:]
 
 replace_region(
     "function vehicle(type,color){",
     "\nyield;\n// hero sedan (original design)",
-    "function vehicle(){const g=new THREE.Group();scene.add(g);return g}\n",
+    "function makeVehicleContainer(){const g=new THREE.Group();scene.add(g);return g}\n",
     "remove Alexandria procedural traffic vehicle geometry"
 )
 replace_region(
     "function hero(){",
     "\nconst traffic=[];",
-    "function hero(){const g=new THREE.Group();scene.add(g);return g}\n",
+    "",
     "remove Alexandria procedural hero vehicle geometry"
 )
 replace_region(
@@ -300,6 +306,12 @@ replace_region(
     alex_loader,
     "replace embedded Alexandria GLB payloads with manifest loader"
 )
+
+
+source = source.replace("const m=vehicle(type,color);", "const m=makeVehicleContainer();")
+source = source.replace("const me={m:hero(),s:-60,off:6,v:0};", "const me={m:makeVehicleContainer(),s:-60,off:6,v:0};")
+source = source.replace("// your two GLB cars, embedded\\n", "")
+source = source.replace("// hero sedan (original design)\\n", "")
 
 path.write_text(source, encoding="utf-8")
 print("Integrated nine GLB player vehicles and traffic fleet.")
