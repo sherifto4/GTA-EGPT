@@ -140,5 +140,22 @@ replace_once(
 "keep enterable fleet visible"
 )
 
+
+replace_once(
+"f.m.rotation.set(c.rx,c.h,c.rz);",
+"f.m.rotation.set(c.rx,c.h,c.rz);for(const w of f.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.max(0,c.v||0)*dt/.46;if(w.front)w.node.rotation.y=(c.turn?.t||0)*.35}",
+"traffic wheel spin and front steering"
+)
+replace_once(
+"ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);",
+"ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);\\nconst partButtons={};\\nfor(const [part,label] of [['doors','الأبواب'],['hood','الكبوت'],['trunk','الشنطة']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const v=carList[carI],state=v.userData.partState||(v.userData.partState={});state[part]=!state[part];v.userData.setPart?.(part,state[part])};partButtons[part]=b;ctrl.appendChild(b)}\\nfunction syncPartButtons(){const v=carList[carI];for(const part of Object.keys(partButtons))partButtons[part].style.display=v?.userData.vehicleParts?.[part]?.length?'':'none'}",
+"conditional moving-body controls"
+)
+replace_once(
+"near=findCar();enter.style.display=near?'block':'none'}",
+"near=findCar();enter.style.display=near?'block':'none';syncPartButtons()}",
+"show controls only for available GLB parts"
+)
+
 path.write_text(source, encoding="utf-8")
 print("Integrated nine GLB player vehicles and traffic fleet.")
