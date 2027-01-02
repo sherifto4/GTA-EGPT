@@ -83,7 +83,7 @@ new_loader = r'''async function loadCairoCars(){
   for(let i=0;i<FILES.length;i++){
     const gltf=await loader.loadAsync(BASE+FILES[i]),model=gltf.scene||gltf.scenes?.[0];
     if(!model)throw new Error('GLB scene missing: '+FILES[i]);
-    await fixTextures({scene:model,parser:gltf.parser});
+    await fixTextures({scene:model,parser:gltf.parser}).catch(e=>console.warn('[REDLINE] Texture repair skipped:',FILES[i],e));
     model.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(carPaint):carPaint(o.material);o.castShadow=true;o.receiveShadow=true}});
     model.updateMatrixWorld(true);
     const initial=new THREE.Box3().setFromObject(model),size=initial.getSize(new THREE.Vector3());
@@ -107,6 +107,11 @@ new_loader = r'''async function loadCairoCars(){
 }
 '''
 source = source[:start] + new_loader + source[end:]
+replace_once(
+"const m=new THREE.MeshPhysicalMaterial({map:old.map,normalMap:old.normalMap,metalness:.45,roughness:.28,\\n    clearcoat:1,clearcoatRoughness:.03,envMap:carEnv,envMapIntensity:1.4});",
+"const m=new THREE.MeshPhysicalMaterial().copy(old);\\n  m.metalness=old.metalness??.45;m.roughness=old.roughness??.28;\\n  m.clearcoat=1;m.clearcoatRoughness=.03;m.envMap=carEnv;m.envMapIntensity=1.4;",
+"preserve original GLB material colors and maps"
+)
 
 replace_once(
 "const m=FLEET.models[f.k].clone();m.traverse(o=>{if(o.isMesh)o.castShadow=true});myCar.add(m);",
@@ -145,9 +150,9 @@ replace_once(
 "vehicle-specific driving specs"
 )
 replace_once(
-"button('غيّر العربية',()=>{ensureAlex();carList[carI].visible=false;carI=(carI+1)%carList.length;carList[carI].visible=true});",
 "button('غيّر العربية',()=>{const count=Math.min(9,carList.length);carList[carI].visible=false;carI=(carI+1)%count;car.kind=carI;carList[carI].visible=true});",
-"const PLAYER_CAR_NAMES=['Champagne Grand Coupe','Silver Long Tail','Orange Track Special','Slate Shark Supercar','Steel Blue Fastback','City Taxi','School Bus','Fire Engine','Police Pursuit Saloon'];\nlet playerGarageButton=null;\nfunction refreshPlayerCarButton(){if(playerGarageButton)playerGarageButton.textContent='السيارة: '+(PLAYER_CAR_NAMES[car.kind??0]||'تحميل السيارات')+' · تغيير'}\nfunction selectPlayerCar(index){if(!FLEET?.models?.[index])return false;carList[carI].visible=false;myCar.clear();myCar.add(FLEET.models[index].clone(true));FLEET.decorate(myCar);carList=[myCar];carI=0;car.kind=index;myCar.visible=true;refreshPlayerCarButton();syncPartButtons();return true}\nplayerGarageButton=button('تحميل السيارات...',()=>selectPlayerCar(((car.kind??0)+1)%PLAYER_CAR_NAMES.length));"
+"const PLAYER_CAR_NAMES=['Champagne Grand Coupe','Silver Long Tail','Orange Track Special','Slate Shark Supercar','Steel Blue Fastback','City Taxi','School Bus','Fire Engine','Police Pursuit Saloon'];\nlet playerGarageButton=null;\nfunction refreshPlayerCarButton(){if(playerGarageButton)playerGarageButton.textContent='السيارة: '+(PLAYER_CAR_NAMES[car.kind??0]||'تحميل السيارات')+' · تغيير'}\nfunction selectPlayerCar(index){if(!FLEET?.models?.[index])return false;carList[carI].visible=false;myCar.clear();myCar.add(FLEET.models[index].clone(true));FLEET.decorate(myCar);carList=[myCar];carI=0;car.kind=index;myCar.visible=true;refreshPlayerCarButton();syncPartButtons();return true}\nplayerGarageButton=button('تحميل السيارات...',()=>selectPlayerCar(((car.kind??0)+1)%PLAYER_CAR_NAMES.length));",
+"named nine-car player garage"
 )
 replace_once(
 "f.m.rotation.set(c.rx,c.h,c.rz);",
