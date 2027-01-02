@@ -464,7 +464,7 @@ Files:
 - assets/vehicles/physics-profiles.json
   Stores one SI physics profile per enabled vehicle, including geometry dimensions,
   wheelbase, front/rear track widths, wheel-radius estimates, frontal-area upper bounds,
-  and explicit centre-of-gravity availability metadata.
+  explicit measurement confidence/status metadata, and centre-of-gravity availability.
 - tests/vehicle-assets.test.js
   Validates all nine GLB v2 containers, declared byte lengths, JSON chunks, scenes,
   mesh/accessor presence, named wheel nodes, profile coverage, geometry ranges, and
@@ -510,3 +510,38 @@ Important boundary:
 - It does not connect the shared physics core to player or traffic movement.
 - It does not prove animated wheels, suspension, collisions, or vehicle handling in-game.
 - Visual verification on the target Android device remains required.
+
+
+13. COMPLETE VEHICLE MEASUREMENT LEDGER (2027-01-02)
+----------------------------------------------------
+Detailed record:
+- assets/vehicles/VEHICLE_GEOMETRY_REPORT.md is the per-vehicle inspection ledger.
+- It records all nine GLB filenames, binary sizes, Git blob SHAs, geometry AABB
+  dimensions, current provisional wheelbase/track/radius values, frontal AABB
+  areas, current dynamics configuration values, units, confidence and limitations.
+- assets/vehicles/physics-profiles.json records these classifications alongside
+  the values so downstream code and tests can distinguish measured/estimated/unavailable.
+
+Measurement classification:
+- Primary-scene dimensions are geometry-derived AABB values based on POSITION accessor
+  bounds transformed through node hierarchy. The transformed-corner method can be
+  conservative under rotation; it is not an exact transformed-vertex extrema scan.
+- Wheelbase, front/rear tracks, and wheel radii are provisional low-confidence
+  estimates, explicitly tagged estimated-unverified. They must not be treated as
+  measured until per-wheel world-space centres and wheel radial geometry are documented.
+- Frontal area is width × height of the world AABB, an upper bound rather than a
+  projected silhouette measurement.
+- Centre of gravity is unavailable; no physical CoG is inferred from visual geometry.
+- Existing mass, engine/brake force, cornering stiffness, drag, rolling resistance,
+  friction and suspension parameters are configured physics values, not GLB measurements.
+
+Validation:
+- tests/vehicle-assets.test.js checks GLB v2 headers, declared lengths, scene/mesh/
+  accessor presence, named wheel nodes, profile coverage, numeric ranges and
+  measurement classification metadata.
+- Run: node --experimental-default-type=module --test tests/*.test.js
+- Passing static tests do not prove runtime wheel articulation or vehicle handling.
+
+Phase 1 remains PARTIAL until wheel-node centres/radii are reproducibly measured,
+all geometry bounds are validated against transformed vertices, automated workflows
+pass, and browser/Android visual checks are performed.
