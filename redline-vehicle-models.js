@@ -61,17 +61,17 @@ export function createVehicleManager({THREE, GLTFLoader, scene, maxActive=22}) {
     const visible=cars.filter(c=>!c.dead&&Math.hypot(c.x-focusX,c.z-focusZ)<radius)
       .sort((a,b)=>Math.hypot(a.x-focusX,a.z-focusZ)-Math.hypot(b.x-focusX,b.z-focusZ))
       .slice(0,maxActive);
-    const wanted=new Set(visible.map(c=>c.id));
-    for(const [id,v] of active)if(!wanted.has(id)){v.root.visible=false;active.delete(id);pool.push(v)}
+    const wanted=new Set(visible);
+    for(const [car,v] of active)if(!wanted.has(car)){v.root.visible=false;active.delete(car);pool.push(v)}
     for(const c of visible){
-      let v=active.get(c.id);
+      let v=active.get(c);
       if(!v){
         const index=choose(c),cached=loaded.get(index);
         if(!cached){load(index);continue}
         v=pool.pop()||make(index);
         if(!v)continue;
         if(v.index!==index){scene.remove(v.root);v=make(index);if(!v)continue}
-        v.root.visible=true;active.set(c.id,v);
+        v.root.visible=true;active.set(c,v);
       }
       v.root.position.set(c.x,c.dy||c.y||0,c.z);
       v.root.rotation.order='YXZ';v.root.rotation.set(c.rx||0,c.h||0,c.rz||0);
@@ -82,8 +82,8 @@ export function createVehicleManager({THREE, GLTFLoader, scene, maxActive=22}) {
       for(const w of v.wheels){w.node.rotation.copy(w.base);w.node.rotation.x-=speed*dt*.7;if(w.front)w.node.rotation.y+=steer}
     }
   }
-  function setPart(carId,part,open){
-    const v=active.get(carId);if(!v)return false;
+  function setPart(car,part,open){
+    const v=active.get(car);if(!v)return false;
     const list=part==='doors'?v.doors:part==='hood'?v.hoods:part==='trunk'?v.trunks:[];
     if(!list.length)return false;
     for(const p of list){p.node.rotation.copy(p.base);if(open){if(part==='doors')p.node.rotation.y+=.85*(p.side||1);else p.node.rotation.x+=part==='hood'?.55:-.55}}
