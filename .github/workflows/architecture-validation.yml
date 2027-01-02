@@ -30,6 +30,27 @@ jobs:
           node --check redline-city-registry.js
           node --check cities/egypt/roads.js
           node --experimental-default-type=module --check redline-vehicle-physics.js
+      - name: Syntax-check all inline game scripts
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          import subprocess
+          import tempfile
+          html = Path("REDLINE-X-EGYPT-WORLD-v35.html").read_text(encoding="utf-8")
+          blocks = re.findall(r'<script([^>]*)>(.*?)</script>', html, flags=re.I | re.S)
+          with tempfile.TemporaryDirectory() as folder:
+              checked = 0
+              for i, (attrs, code) in enumerate(blocks):
+                  if not code.strip() or "importmap" in attrs.lower():
+                      continue
+                  suffix = ".mjs" if "type=\\"module\\"" in attrs.lower() or "type='module'" in attrs.lower() else ".js"
+                  path = Path(folder) / f"inline-{i}{suffix}"
+                  path.write_text(code, encoding="utf-8")
+                  subprocess.run(["node", "--check", str(path)], check=True)
+                  checked += 1
+          print(f"Syntax-checked {checked} inline script blocks.")
+          PY
       - name: Run vehicle physics unit tests
         run: node --experimental-default-type=module --test tests/vehicle-physics.test.js
       - name: Validate city and vehicle manifests
