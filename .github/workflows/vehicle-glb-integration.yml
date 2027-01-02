@@ -1,0 +1,33 @@
+name: Integrate GLB vehicle models
+on:
+  push:
+    branches: [vehicle-glb-assets]
+    paths:
+      - 'redline-vehicle-models.js'
+      - 'scripts/integrate_vehicle_glb.py'
+      - '.github/workflows/vehicle-glb-integration.yml'
+permissions:
+  contents: write
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: vehicle-glb-assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Patch main game HTML
+        run: python scripts/integrate_vehicle_glb.py
+      - name: Commit integration
+        run: |
+          if git diff --quiet; then
+            echo "No integration changes needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add REDLINE-X-EGYPT-WORLD-v35.html
+          git commit -m "Integrate GLB vehicles into traffic system"
+          git push origin vehicle-glb-assets
