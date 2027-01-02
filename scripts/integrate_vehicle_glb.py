@@ -335,11 +335,11 @@ replace_once(
 wheel_import = "const {createWheelRig,updateWheelRig}=await import('./redline-wheel-system.js');"
 manager_import = "const {createVehicleManager}=await import('./redline-vehicle-models.js');"
 if wheel_import not in source and manager_import in source:
-    source = source.replace(manager_import, manager_import + "\\n" + wheel_import, 1)
+    source = source.replace(manager_import, manager_import + "\n" + wheel_import, 1)
 
 def replace_function(name, replacement):
     global source
-    pattern = rf"  function {name}\\(group\\)\\{{[\\s\\S]*?\\n  \\}}"
+    pattern = rf"  function {name}\(group\)\{{[\s\S]*?\n  \}}"
     source, count = re.subn(pattern, replacement, source, count=1)
     if count != 1:
         raise SystemExit(f"Could not patch generated {name}() wheel rig")
@@ -387,8 +387,8 @@ replace_function("decorate", """  function decorate(group){
     return group;
   }""")
 source = source.replace(
-    "const root=new THREE.Group();root.add(model);root.scale.setScalar(entry.targetLength/Math.max(size.x,size.z));\\n    decorateVehicle(root);models[i]=root;",
-    "const root=new THREE.Group();root.add(model);root.scale.setScalar(entry.targetLength/Math.max(size.x,size.z));\\n    root.userData.vehicleEntry=entry;decorateVehicle(root);models[i]=root;"
+    "const root=new THREE.Group();root.add(model);root.scale.setScalar(entry.targetLength/Math.max(size.x,size.z));\n    decorateVehicle(root);models[i]=root;",
+    "const root=new THREE.Group();root.add(model);root.scale.setScalar(entry.targetLength/Math.max(size.x,size.z));\n    root.userData.vehicleEntry=entry;decorateVehicle(root);models[i]=root;"
 )
 source = source.replace(
     "const root=new THREE.Group();root.add(model);decorate(root);templates.set(entry.id,root);",
