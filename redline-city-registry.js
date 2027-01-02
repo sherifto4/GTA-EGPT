@@ -16,7 +16,7 @@ function create(){
  function list(){return(manifest?.cities||[]).filter(c=>c.enabled!==false).map(c=>({...c}))}
  function get(id){const city=(manifest?.cities||[]).find(c=>c.id===id&&c.enabled!==false);return city?{...city}:null}
  function buildRoads(id,context){const city=get(id),builder=builders.get(id);if(!city)throw new Error('Unknown or disabled city: '+id);if(!builder)throw new Error('No road builder registered for city: '+id);return builder(context)}
- const api={load,register,list,get,buildRoads};return api
+ const api={load,loadData,register,list,get,buildRoads};return api
 }
 root.RedlineCityRegistry={create};
 })(typeof window!=='undefined'?window:globalThis);
