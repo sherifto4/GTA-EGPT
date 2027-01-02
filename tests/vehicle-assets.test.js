@@ -54,6 +54,13 @@ test('geometry measurements are present, finite, and consistent with the inspect
     assert.equal(p.geometry.forwardAxis, '+Z');
     assert.equal(p.geometry.centerOfGravity.status, 'unavailable');
     assert.match(p.geometry.frontalAreaMethod, /upper bound/);
+    assert.equal(p.geometry.dimensionsMeasurement.status, 'geometry-derived-AABB');
+    assert.equal(p.geometry.wheelbaseMeasurement.status, 'estimated-unverified');
+    assert.equal(p.geometry.trackMeasurement.status, 'estimated-unverified');
+    assert.equal(p.geometry.wheelRadiusMeasurement.status, 'estimated-unverified');
+    assert.equal(p.geometry.frontalAreaMeasurement.status, 'estimated-upper-bound');
+    assert.equal(p.geometry.centerOfGravity.status, 'unavailable');
+    assert.ok(p.geometry.boundsMethod.includes('accessor'));
   }
 });
 
