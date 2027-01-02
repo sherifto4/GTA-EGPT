@@ -145,7 +145,7 @@ replace_once(
 "conditional moving-body controls"
 )
 # Repair any earlier duplicate/literal-newline controls from an interrupted integration attempt.
-bad_controls = r"""\\nconst partButtons={};\\nfor(const [part,label] of [['doors','الأبواب'],['hood','الكبوت'],['trunk','الشنطة']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const v=carList[carI],state=v.userData.partState||(v.userData.partState={});state[part]=!state[part];v.userData.setPart?.(part,state[part])};partButtons[part]=b;ctrl.appendChild(b)}\\nfunction syncPartButtons(){const v=carList[carI];for(const part of Object.keys(partButtons))partButtons[part].style.display=v?.userData.vehicleParts?.[part]?.length?'':'none'}"""
+bad_controls = r"""\nconst partButtons={};\\nfor(const [part,label] of [['doors','الأبواب'],['hood','الكبوت'],['trunk','الشنطة']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const v=carList[carI],state=v.userData.partState||(v.userData.partState={});state[part]=!state[part];v.userData.setPart?.(part,state[part])};partButtons[part]=b;ctrl.appendChild(b)}\\nfunction syncPartButtons(){const v=carList[carI];for(const part of Object.keys(partButtons))partButtons[part].style.display=v?.userData.vehicleParts?.[part]?.length?'':'none'}"""
 if bad_controls in source:
     source = source.replace(bad_controls, "", 1)
 simple_controls = """const partButtons=[['الأبواب','doors'],['الكبوت','hood'],['الشنطة','trunk']].map(([label,part])=>{let open=false;const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const k=carList[carI],ok=k?.userData?.setPart?.(part,!open);if(ok)open=!open;else b.textContent=label+' · غير متاح'};ctrl.appendChild(b);return b});"""
