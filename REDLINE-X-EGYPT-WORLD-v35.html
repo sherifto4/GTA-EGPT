@@ -1559,11 +1559,10 @@ function body(key,pts,w,bevel=.14){
   const g=new THREE.ExtrudeGeometry(sh,{depth:w-2*bevel,bevelThickness:bevel,bevelSize:bevel,bevelSegments:3,curveSegments:8});
   g.rotateY(-Math.PI/2);g.translate(w/2-bevel,0,0);return cache[key]=g;
 }
-function vehicle(){const g=new THREE.Group();scene.add(g);return g}
+function makeVehicleContainer(){const g=new THREE.Group();scene.add(g);return g}
 
 yield;
-// hero sedan (original design)
-function hero(){const g=new THREE.Group();scene.add(g);return g}
+
 
 const traffic=[];
 for(const [off,dir] of [[2.8,1],[6,1],[9.2,1],[-2.8,-1],[-6,-1],[-9.2,-1]]){
@@ -1571,28 +1570,12 @@ for(const [off,dir] of [[2.8,1],[6,1],[9.2,1],[-2.8,-1],[-6,-1],[-9.2,-1]]){
   for(let s=S0+rnd()*15;s<S1-12;s+=14+rnd()*14){
     const r=rnd(),type=r<.35?'taxi':r<.47?'micro':r<.53?'bus':'car';
     const color=type==='taxi'?0x17191c:type==='bus'?pick([0x2477c9,0xf0f0f0]):pick([0xf2f2f2,0xb9bec4,0x22262b,0xa82a24,0x2e5c94]);
-    {const m=vehicle(type,color);m.userData.vehicle=true;traffic.push({m,s,off,dir,speed})}
+    {const m=makeVehicleContainer();m.userData.vehicle=true;traffic.push({m,s,off,dir,speed})}
   }
 }
-// traffic optimisation: one mesh per material in each vehicle, geometry and paint shared
-{const geos=new Map(),paints=new Map();
-for(const t of traffic){
-  const g=t.m,parts=new Map();g.updateMatrixWorld(true);
-  const inv=g.matrixWorld.clone().invert(),rel=new THREE.Matrix4();let sig='';
-  g.traverse(o=>{if(!o.isMesh)return;let m=o.material;
-    if(m.isMeshPhysicalMaterial){const k=m.color.getHex();if(!paints.has(k))paints.set(k,std(k,{roughness:.3,metalness:.45,side:THREE.FrontSide}));m=paints.get(k);}
-    rel.multiplyMatrices(inv,o.matrixWorld);sig+=o.geometry.type+rel.elements.map(v=>v.toFixed(2))+(o.material.isMeshPhysicalMaterial?'P':o.material.uuid);
-    if(!parts.has(m))parts.set(m,[]);parts.get(m).push([o.geometry,rel.clone()]);});
-  if(!geos.has(sig))geos.set(sig,[...parts.values()].map(list=>{const pos=[],nor=[];
-    for(const [geo,mx] of list){const c=geo.index?geo.toNonIndexed():geo.clone();c.applyMatrix4(mx);
-      for(const v of c.attributes.position.array)pos.push(v);for(const v of c.attributes.normal.array)nor.push(v);c.dispose();}
-    const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return out;}));
-  g.clear();const mats=[...parts.keys()];
-  geos.get(sig).forEach((geo,n)=>{const m=new THREE.Mesh(geo,mats[n]);m.castShadow=true;g.add(m);});
-}}
-const me={m:hero(),s:-60,off:6,v:0};
 
-// your two GLB cars, embedded
+const me={m:makeVehicleContainer(),s:-60,off:6,v:0};
+
 async function loadCars(){
   const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
   const loader=new GLTFLoader();
