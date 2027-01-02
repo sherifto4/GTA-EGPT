@@ -14,9 +14,14 @@
   const response=await fetch('./REDLINE-X-EGYPT-WORLD-v35.html',{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   let html=await response.text();
-  const anchor="root.RedlineTraffic={create,buildGraph,TYPES,at,offset};\\n})(typeof window!=='undefined'?window:globalThis);\\n</script>";
-  if(!html.includes(anchor))throw new Error('Traffic insertion point not found');
-  html=html.replace(anchor,anchor+'\\n<script src="redline-traffic.js"></script>');
+  const marker="root.RedlineTraffic={create,buildGraph,TYPES,at,offset};";
+  if(!html.includes(marker))throw new Error('Traffic insertion point not found');
+  const injected=[marker,
+   "})(typeof window!=='undefined'?window:globalThis);",
+   "</scr"+"ipt>",
+   '<scr'+'ipt src="redline-traffic.js"></scr'+'ipt>'
+  ].join('\\n');
+  html=html.replace(marker,injected);
   document.open();document.write(html);document.close();
  }catch(error){
   document.getElementById('status').textContent='تعذر تشغيل اللعبة: '+error.message;
