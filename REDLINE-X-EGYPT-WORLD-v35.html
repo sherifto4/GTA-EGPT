@@ -603,6 +603,7 @@ root.RedlineGround={create};
 const THREE=await import('three').catch(e=>{document.body.innerHTML='<p style="padding:20px">تعذر تحميل Three.js، تأكد من اتصال الإنترنت.</p>';throw e});
 const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
 const {createVehicleManager}=await import('./redline-vehicle-models.js');
+const {createWheelRig,updateWheelRig}=await import('./redline-wheel-system.js');
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function rnd(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
@@ -1198,7 +1199,9 @@ function tickDrive(){
   if(hit)player.h+=car.steer*dt*1.5; // تلف وانت لازق في الحيطة
   stuckT=hit&&(gas||brk)?stuckT+dt:Math.max(0,stuckT-dt*.3);
   if(stuckT>1.2){stuckT=0;unstick()}
-  if(hit&&Math.abs(player.speed)>2){player.bumps++;hud.textContent='اصطدامات: '+player.bumps;player.speed*=-.25}}
+  if(hit&&Math.abs(player.speed)>2){player.bumps++;hud.textContent='اصطدامات: '+player.bumps;player.speed*=-.25}
+  if(myCar?.userData?.wheelRig)updateWheelRig(myCar.userData.wheelRig,{speed:player.speed,steer:car.steer,dt});
+}
 $('drive').onclick=()=>{driving=!driving;$('pIn').style.display=$('pOut').style.display=driving?'none':'';touches.clear();
  $('drive').textContent=driving?'إيقاف القيادة':'قيادة السيارة';
  if(!driving){player.speed=0;ctl.up=ctl.down=ctl.left=ctl.right=ctl.in=ctl.out=false}};
@@ -3211,14 +3214,10 @@ function tickNile(dt){
 /* السيارات المتحركة: نفس الأشكال، تتحدث كل إطار */
 let carMesh=null;
 function updateCars(){
- if(AI){if(carMesh)carMesh.visible=false;return}
- if(FLEET){placeFleet();return}
- CUR={plain:[]};
- for(const c of cars){const x=c.axis==='h'?c.pos:c.lane,z=c.axis==='h'?c.lane:c.pos;
-  const rot=c.axis==='h'?(c.dir>0?0:Math.PI):(c.dir>0?-Math.PI/2:Math.PI/2);drawCar(x,z,rot,c.col)}
- for(const c of ringCars)drawCar(20*Math.cos(c.a),20*Math.sin(c.a),-c.a+Math.PI/2,c.col);
- if(carMesh)fill3(carMesh.geometry,CUR.plain);
- else{carMesh=new THREE.Mesh(geometry(CUR.plain),std({roughness:.4,metalness:.2}));carMesh.castShadow=carMesh.receiveShadow=true;carMesh.frustumCulled=false;scene.add(carMesh)}}
+ if(carMesh)carMesh.visible=false;
+ if(AI)return; // GLB traffic is rendered by vehicleManager; never show legacy procedural cars.
+ if(FLEET)placeFleet();
+}
 /* ===== مرور ذكي (AI traffic) ===== */
 /* ===== ملامسة الأرض (ground contact) ===== */
 const GR=RedlineGround.create(),gPlayer={},gBottom=new WeakMap();let gRoad=0,gClock=0,gFrame=0,gDt=.016,gFailed=false;
@@ -3289,7 +3288,7 @@ function tickTraffic(dt){
   AI.update(dt,{x:fx,z:fz,radius:driving?340:clamp(sph.r*1.2,340,800),player:driving?player:null,dynamic:dyn,ground:groundAI,draw:0});
   vehicleManager.sync(AI.cars,dt,fx,fz,driving?320:Math.max(420,sph.r*1.6));
   if(FLEET){for(const p of PAINTS)p.envMapIntensity=night?.35:1.4;
-   for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);for(const w of f.m.userData.wheelParts||[])spinWheel(w,(c.v||0)*dt,c.turn?.t||0);
+   for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);updateWheelRig(f.m.userData.wheelRig,{speed:Number(c.longitudinalSpeed??c.speed??c.v??0),steer:Number(c.frontWheelSteer??c.steerAngle??c.steer??c.turn?.t??0),dt,wheelTravel:c.gp?.travel||c.wheelTravel||null});
     f.m.visible=driving?Math.hypot(c.x-player.x,c.z-player.z)<220:sph.r<2000}}
   /* Alexandria traffic remains visible with its GLB replacements. */
  }catch(e){console.error(e);aiFailed=true;AI=null}
@@ -3417,7 +3416,7 @@ function spinWheel(w,distance,steer=0){
 async function loadCairoCars(){
   const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
   const loader=new GLTFLoader();
-  const BASE='https://raw.githubusercontent.com/sherifto4/GTA-EGPT/vehicle-glb-assets/assets/vehicles/';
+  const BASE='https://raw.githubusercontent.com/sherifto4/GTA-EGPT/main/assets/vehicles/';
   const FILES=[
     'champagne-grand-coupe.glb','silver-long-tail.glb','orange-track-special.glb',
     'slate-shark-supercar.glb','steel-blue-fastback.glb','city-taxi.glb',
@@ -3428,15 +3427,16 @@ async function loadCairoCars(){
   const wheelRE=/wheel|tyre|tire|rim/i,doorRE=/door/i,hoodRE=/hood|bonnet/i,trunkRE=/trunk|boot/i;
 
   function decorateVehicle(group){
-    const wheels=[],doors=[],hoods=[],trunks=[];
+    const wheelRig=createWheelRig(THREE,group,{class:group.userData.vehicleClass||'car'});
+    const wheels=wheelRig.wheels,doors=[],hoods=[],trunks=[];
     group.updateMatrixWorld(true);
     group.traverse(o=>{
-      const name=(o.name||'').toLowerCase();
-      if(wheelRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);wheels.push({node:o,front:p.z>0,...wheelState(o)})}
-      if(doorRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);doors.push({node:o,side:p.x<0?-1:1,base:o.rotation.clone()})}
+      const name=(o.name||'').toLowerCase(),p=o.getWorldPosition(new THREE.Vector3());
+      if(doorRE.test(name))doors.push({node:o,side:p.x<0?-1:1,base:o.rotation.clone()});
       if(hoodRE.test(name))hoods.push({node:o,base:o.rotation.clone()});
       if(trunkRE.test(name))trunks.push({node:o,base:o.rotation.clone()});
     });
+    group.userData.wheelRig=wheelRig;
     group.userData.wheelParts=wheels;
     group.userData.wheels=wheels.map(w=>w.node);
     group.userData.vehicleParts={doors,hoods,trunks};
@@ -3552,6 +3552,7 @@ function findCar(){
   if(!FLEET||(driving&&Math.abs(player.speed)>3)||(!driving&&sph.r>150))return null;
   const x=driving?player.x:target[0],z=driving?player.z:target[2];let best=null,bd=driving?7:12;
   for(const f of[...FLEET,...PARKED]){const d=Math.hypot(f.m.position.x-x,f.m.position.z-z);if(f.m.visible&&d<bd){bd=d;best=f}}
+  for(const v of vehicleManager.nearby(x,z,bd)){if(v.distance<bd){bd=v.distance;best={m:v.root,k:v.modelIndex,ai:v.car,managed:true}}}
   if(!driving&&Math.hypot(player.x-x,player.z-z)<bd)best='mine';
   return best}
 enter.onclick=()=>{const f=near;if(!f)return;
@@ -3560,7 +3561,7 @@ enter.onclick=()=>{const f=near;if(!f)return;
     const old=FLEET.models[car.kind].clone();old.position.set(player.x,py,player.z);old.rotation.y=player.h;scene.add(old);PARKED.push({m:old,k:car.kind});
     player.x=f.m.position.x;player.z=f.m.position.z;player.h=f.m.rotation.y;
     car.kind=f.k;myCar.clear();const m=FLEET.models[f.k].clone();m.traverse(o=>{if(o.isMesh)o.castShadow=true});myCar.add(m);FLEET.decorate(myCar);
-    if(f.ai&&AI){AI.remove(f.ai);f.ai.owner=null;f.ai.gone=true;}scene.remove(f.m);for(const l of[FLEET,PARKED]){const i=l.indexOf(f);if(i>=0)l.splice(i,1)}
+    if(f.ai&&AI){AI.remove(f.ai);f.ai.owner=null;f.ai.gone=true;}if(f.managed&&f.ai)vehicleManager.remove(f.ai);else scene.remove(f.m);for(const l of[FLEET,PARKED]){const i=l.indexOf(f);if(i>=0)l.splice(i,1)}
     carList[carI].visible=false;carI=0;myCar.visible=true;refreshPlayerCarButton();syncPartButtons()}
   player.speed=0;car.gear=1;car.steer=0;camH=player.h;
   if(!driving)$('drive').click()};
