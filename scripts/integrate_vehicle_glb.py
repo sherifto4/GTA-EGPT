@@ -120,7 +120,7 @@ replace_once(
 )
 replace_once(
 "const G_SPEC=[{wb:2.7,tr:1.75},{wb:2.7,tr:1.75},{wb:3.3,tr:1.9},{wb:1.9,tr:1.36},{wb:4.6,tr:2.1},{wb:6,tr:2.24}];  /* car taxi micro tuk truck bus */",
-"const G_SPEC=[{wb:2.7,tr:1.75},{wb:2.7,tr:1.75},{wb:3.3,tr:1.9},{wb:1.9,tr:1.36},{wb:4.6,tr:2.1},{wb:6,tr:2.24}];  /* car taxi micro tuk truck bus */\\nconst PLAYER_G_SPEC=[G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[1],G_SPEC[5],G_SPEC[4],G_SPEC[0]];",
+"const G_SPEC=[{wb:2.7,tr:1.75},{wb:2.7,tr:1.75},{wb:3.3,tr:1.9},{wb:1.9,tr:1.36},{wb:4.6,tr:2.1},{wb:6,tr:2.24}];  /* car taxi micro tuk truck bus */\nconst PLAYER_G_SPEC=[G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[1],G_SPEC[5],G_SPEC[4],G_SPEC[0]];",
 "vehicle-specific player ground profiles"
 )
 replace_once(
@@ -194,6 +194,11 @@ replace_once(
 "if(ALEX)for(const t of ALEX.traffic)t.m.visible=false;",
 "/* Alexandria traffic remains visible with its GLB replacements. */",
 "keep Alexandria GLB traffic visible"
+)
+replace_once(
+"carList[carI].visible=false;carI=0;myCar.visible=true}",
+"carList[carI].visible=false;carI=0;myCar.visible=true;refreshPlayerCarButton();syncPartButtons()}",
+"refresh selected vehicle after entering a traffic car"
 )
 replace_once(
 "near=findCar();enter.style.display=near?'block':'none'}",
