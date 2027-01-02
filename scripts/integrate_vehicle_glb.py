@@ -17,7 +17,7 @@ def replace_once(old, new, label):
 patches = [
 (
 "const THREE=await import('three').catch(e=>{document.body.innerHTML='<p style=\"padding:20px\">تعذر تحميل Three.js، تأكد من اتصال الإنترنت.</p>';throw e});",
-"const THREE=await import('three').catch(e=>{document.body.innerHTML='<p style=\"padding:20px\">تعذر تحميل Three.js، تأكد من اتصال الإنترنت.</p>';throw e});\nconst {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');\nconst {createVehicleManager}=await import('./redline-vehicle-models.js');"
+"const THREE=await import('three').catch(e=>{document.body.innerHTML='<p style=\"padding:20px\">تعذر تحميل Three.js، تأكد من اتصال الإنترنت.</p>';throw e});\nconst {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');\nconst {createVehicleManager}=await import('./redline-vehicle-models.js');\nconst {createWheelRig,updateWheelRig}=await import('./redline-wheel-system.js');"
 ),
 (
 "const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xbcd9ec,350,900);",
@@ -59,17 +59,19 @@ new_loader = r'''async function loadCairoCars(){
   const models=[];
   const wheelRE=/wheel|tyre|tire|rim/i,doorRE=/door/i,hoodRE=/hood|bonnet/i,trunkRE=/trunk|boot/i;
   function decorateVehicle(group){
-    const wheels=[],doors=[],hoods=[],trunks=[];
+    const doors=[],hoods=[],trunks=[];
     group.updateMatrixWorld(true);
+    const entry=group.userData.vehicleEntry||group.children.find(o=>o.userData?.vehicleEntry)?.userData.vehicleEntry||{};
+    const wheelRig=createWheelRig(THREE,group,entry);
     group.traverse(o=>{
       const name=(o.name||'').toLowerCase();
-      if(wheelRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);wheels.push({node:o,front:p.z>0,base:o.rotation.clone()})}
       if(doorRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);doors.push({node:o,side:p.x<0?-1:1,base:o.rotation.clone()})}
       if(hoodRE.test(name))hoods.push({node:o,base:o.rotation.clone()});
       if(trunkRE.test(name))trunks.push({node:o,base:o.rotation.clone()});
     });
-    group.userData.wheelParts=wheels;
-    group.userData.wheels=wheels.map(w=>w.node);
+    group.userData.wheelRig=wheelRig;
+    group.userData.wheelParts=wheelRig.wheels;
+    group.userData.wheels=wheelRig.wheels.map(w=>w.node);
     group.userData.vehicleParts={doors,hoods,trunks};
     group.userData.setPart=(part,open)=>{
       const list=part==='doors'?doors:part==='hood'?hoods:part==='trunk'?trunks:[];
@@ -93,7 +95,7 @@ new_loader = r'''async function loadCairoCars(){
     const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());
     model.position.set(-center.x,-bounds.min.y,-center.z);
     const root=new THREE.Group();root.add(model);root.scale.setScalar(entry.targetLength/Math.max(size.x,size.z));
-    decorateVehicle(root);models[i]=root;
+    root.userData.vehicleEntry=entry;decorateVehicle(root);models[i]=root;
   }
   // One active player root; the nine source models are shared as immutable templates.
   const first=entries[0];
@@ -142,7 +144,7 @@ replace_once(
 "parked vehicle ground profile"
 )
 replace_once(
-"for(const w of k.userData.wheels||[])w.rotation.x+=player.speed*dt/.46;",
+"updateWheelRig(k.userData.wheelRig,{speed:player.speed,steer:car.steer,dt,wheelTravel:gPlayer.travel||null});",
 "for(const w of k.userData.wheelParts||[]){w.node.rotation.x+=player.speed*dt/.46;if(w.front)w.node.rotation.y=car.steer*.48;}",
 "player wheel animation"
 )
@@ -159,7 +161,7 @@ replace_once(
 )
 replace_once(
 "f.m.rotation.set(c.rx,c.h,c.rz);",
-"f.m.rotation.set(c.rx,c.h,c.rz);for(const w of f.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.max(0,c.v||0)*dt/.46;if(w.front)w.node.rotation.y=(c.turn?.t||0)*.35}",
+"f.m.rotation.set(c.rx,c.h,c.rz);updateWheelRig(f.m.userData.wheelRig,{speed:c.v||0,steer:c.turn?.t||0,dt,wheelTravel:c.gp?.travel||null});",
 "traffic wheel spin and front steering"
 )
 control_start = source.find("ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);")
@@ -194,8 +196,7 @@ replace_once(
 "replace Alexandria traffic with GLB models"
 )
 replace_once(
-"ALEX.place(t);\n    t.m.visible=",
-"ALEX.place(t);for(const w of t.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.abs(t.speed||0)*dt/.46}\n    t.m.visible=",
+"ALEX.place(t);updateWheelRig(t.m.userData.wheelRig,{speed:(t.speed||0)*(t.dir||1),steer:0,dt});\n    t.m.visible=",
 "animate Alexandria GLB traffic wheels"
 )
 replace_once(
