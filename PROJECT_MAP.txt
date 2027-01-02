@@ -545,3 +545,63 @@ Validation:
 Phase 1 remains PARTIAL until wheel-node centres/radii are reproducibly measured,
 all geometry bounds are validated against transformed vertices, automated workflows
 pass, and browser/Android visual checks are performed.
+
+
+14. REALISTIC GLB WHEEL RIG — IMPLEMENTED CODE, VISUAL TEST PENDING
+--------------------------------------------------------------------
+New module:
+- redline-wheel-system.js
+  Shared wheel-rig detection and visual update functions:
+  createWheelRig(THREE, root, manifestEntry)
+  updateWheelRig(rig, {speed, steer, dt, wheelTravel})
+  wheelSpinDelta(speed, dt, radius, axisSign)
+  It stores per-instance wheel nodes, pivots, local base quaternions, measured runtime
+  wheel-bound radii, local axle orientation sign, front/rear role, side, spin angle,
+  and suspension offset. It reuses the rig on cloned GLB instances rather than adding
+  duplicate pivots.
+
+Integration:
+- redline-vehicle-models.js imports the shared module and updates traffic GLB wheels
+  from signed vehicle speed, AI steering intent, dt, and available ground travel.
+- REDLINE-X-EGYPT-WORLD-v35.html imports the same module. The player garage, Cairo
+  player-enterable fleet, and Alexandria GLB traffic call updateWheelRig instead of
+  the previous fixed-radius/heading-delta wheel loops.
+- scripts/integrate_vehicle_glb.py now reapplies the shared wheel rig when generating
+  the vehicle integration so a later integration run does not restore the old wheel
+  animation heuristics.
+- tests/vehicle-wheel-system.test.js validates signed forward/reverse spin, axle-side
+  spin signs, frame-subdivision invariance, invalid dt/radius handling, and integration
+  markers. tests/vehicle-assets.test.js checks the named visual wheel-node inventory.
+- architecture-validation.yml and vehicle-glb-integration.yml syntax-check the wheel
+  module and run the Node test suite.
+
+Detection and articulation rules:
+- Runtime visual wheel nodes are selected by wheel/tire/tyre/rim naming.
+- Steering-wheel, collision/COL, and LOD1/LOD2 nodes are excluded. This avoids
+  double-animating the duplicated LOD and collision meshes found in the source GLBs.
+- The inspected models use local X as the wheel axle/spin axis; right-side nodes have
+  a reversed local orientation, so axisSign applies opposite local angular signs.
+- Front wheels use explicit Front/FL/FR labels where available. For the fire engine's
+  Wheel_1_Left/Right, Wheel_2_*, Wheel_3_* naming, the forward-most axle is identified
+  by its +Z node position and is the only steering axle. Other axles remain straight.
+- Each wheel's radius is derived at runtime from its scaled world-space bounds. Its
+  pivot is placed at the named node's transform origin. The pivot origin and radius
+  still require visual validation against the tyre centre/tread for every model.
+- Signed spin is distance/radius integrated with dt; reverse reverses spin and zero
+  speed stops angular advance. Steering is smoothed and uses class-specific limits.
+- Ground solver travel is passed to the player and AI wheel rig. Additional rear axles
+  map to the matching left/right rear probe. Travel is bounded and smoothed.
+- This is visual articulation, not a per-wheel tyre-force or contact solver. The shared
+  vehicle physics module remains a foundation and is not the authoritative player/AI
+  movement solver.
+
+Verification status:
+- Source inspection confirmed primary visual wheel node names in all nine GLBs and
+  excluded the known LOD/collision duplicates from runtime selection.
+- Automated tests are added but must pass in GitHub Actions before this change is
+  considered CI-verified.
+- No manual browser drive test, all-nine-model wheel alignment check, or Redmi 12C
+  performance test has yet been completed. Do not claim every wheel has been visually
+  proven to rotate/steer correctly until those tests are recorded.
+- The existing Pages deployment is still separately failing; this change does not
+  establish a playable published URL.
