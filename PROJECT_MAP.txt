@@ -45,26 +45,28 @@ Main goals of the current architecture:
     Avoid adding new hard-coded vehicle catalogues here.
 
   redline-vehicle-models.js
-    Standalone GLB vehicle asset manager for traffic.
-    Reads assets/vehicles/vehicle-manifest.json.
-    Loads models, creates/reuses instances, selects models by traffic class,
-    updates visual transforms and wheel/part visuals, and exposes sync/setPart/loadAll/dispose.
-    This is a MODEL/RENDERING manager, not a realistic vehicle physics engine.
+    Standalone GLB model loader/instance renderer for traffic.
+    Reads assets/vehicles/vehicle-manifest.json, loads models, pools instances,
+    selects models by traffic class, and applies position/rotation supplied by traffic state.
+    IMPORTANT AUDIT: this module still derives wheel rotation and front-wheel steering
+    from speed/heading deltas. Those are legacy visual heuristics and must be removed
+    or replaced with wheel state supplied by the future physics system. It is not physics.
 
   redline-traffic.js
-    Standalone traffic AI and road-network module.
-    Builds a road graph from road polylines and roundabouts, and manages traffic logic.
-    Its header documents the interface RedlineTraffic.create({THREE, scene}) and road data:
-    p (world-space points), hw (half-width), lim (speed limit), reg (region).
-    Keep traffic route/AI responsibilities separate from GLB asset catalogue and vehicle physics.
-    Do not add GLB filenames or model geometry to this module.
+    Standalone traffic road graph, routing, lane/junction AI, population, and current
+    traffic movement module. It consumes road polylines and roundabouts through
+    RedlineTraffic.create({THREE, scene}) / setRoads(...).
+    IMPORTANT AUDIT: step() currently changes car.v and car.s, while pose() writes
+    car.x/y/z/heading. Therefore it is still a traffic movement controller, not merely
+    an intent provider. The physics migration must move authoritative movement into the
+    shared physics engine and leave this module responsible for route/lane/traffic intent.
 
   redline-ground.js
-    Standalone ground-contact helper.
-    Reads scene geometry and indexes suitable ground triangles for wheel probes.
-    Its documented purpose is four independent wheel probes against the real surface,
-    providing body height, pitch, roll, and wheel travel information.
-    It does not own vehicle model assets and should not modify city meshes.
+    Standalone ground-surface query and pose helper. Reads scene geometry and indexes
+    suitable ground triangles for wheel probes; provides height, pitch, roll and wheel
+    travel estimates plus spring settling. It is currently called by the main HTML for
+    player/traffic presentation. It is NOT a tire-force, suspension-force, or vehicle
+    dynamics solver and must become an input/contact service for the shared physics engine.
 
   assets/
     vehicles/
@@ -186,15 +188,15 @@ F. Integration/build
    scripts/integrate_vehicle_glb.py and GitHub Actions
    Keep generated HTML integration reproducible and validate changes before commit/deploy.
 
-Conceptual data flow:
-   City/world road data
-       -> traffic road graph and AI state
+Current data flow (not yet the final physics architecture):
+   City/world road data assembled in the main HTML
+       -> redline-traffic.js road graph, AI, and kinematic movement
        -> vehicle state (position, heading, speed, etc.)
-       -> vehicle model manager
+       -> redline-vehicle-models.js
        -> visible GLB instance in the Three.js scene
 
    Vehicle manifest
-       -> player/garage model loader
+       -> player/garage GLB loader currently embedded in the main HTML
        -> eligible GLB models
 
    Vehicle manifest
@@ -212,9 +214,11 @@ This is a responsibility map. Verify exact runtime call order in the main HTML b
 - A city defines world geometry, roads, lanes, traffic routes, spawn zones, and city-specific settings.
 - A city must not embed or duplicate GLB vehicle files.
 - The vehicle registry is global and independent of any one city.
-- A new city should connect its road/traffic data to the shared traffic system.
-- A new city should not require editing vehicle filenames or model definitions.
-- A new vehicle should not require editing city files.
+- A new vehicle should not require editing city files; its model metadata belongs in the manifest.
+- A new city is NOT yet fully plug-in independent: city road arrays, world creation, and
+  aiRoads() assembly are still authored/integrated in the main HTML. The next city
+  separation phase must introduce a city registry/loader and city-owned data modules so
+  adding a city does not require editing the main HTML.
 - Keep vehicle IDs and slots stable across city expansions and future game versions.
 - If city-specific vehicle restrictions are needed, use explicit city configuration or roles/tags rather than copying model definitions.
 - Avoid hidden fallback procedural cars. If a GLB fails to load, log the error and expose the missing asset clearly.
@@ -222,7 +226,35 @@ This is a responsibility map. Verify exact runtime call order in the main HTML b
 6. REALISTIC VEHICLE PHYSICS — PLANNED, NOT YET CONFIRMED
 --------------------------------------------------------
 The GLB separation is not the same as realistic driving simulation.
-The current vehicle model manager updates visible model position/rotation from vehicle state and includes visual wheel rotation/steering heuristics. This is rendering behavior, not proof of physical suspension, tire forces, braking, engine torque, or collision response.
+A code audit of the current branch found multiple active movement paths:
+- Player: tickDrive() in REDLINE-X-EGYPT-WORLD-v35.html changes speed, steering/yaw,
+  then directly integrates player.x/player.z and calls resolve(). This is the existing
+  simplified/arcade-style controller and is NOT a physical vehicle solver.
+- AI traffic: redline-traffic.js step() applies an IDM-like speed update and advances
+  car.s; pose() derives and writes world position/heading. This is a separate kinematic
+  movement path and must not remain authoritative beside the new physics engine.
+- Visuals: redline-vehicle-models.js derives wheel spin/steer from speed and heading;
+  the main HTML also contains separate wheel-animation loops for player/FLEET/Alexandria.
+  These must be consolidated to consume physical wheel state only.
+- Ground: redline-ground.js samples terrain and settles body pose, but does not calculate
+  tire forces, engine torque, braking forces, or collision impulses.
+
+Therefore the current branch does NOT yet satisfy the requirement of one movement source.
+Do not describe it as realistic physics or as fully free of legacy movement controllers.
+
+Required migration order (planned; not implemented by this documentation update):
+1. Extract city/world definitions and road data from the main HTML into city modules,
+   with a city manifest/registry and a stable city adapter API.
+2. Extract the player/garage GLB loader from the main HTML and make both player and
+   traffic renderers consume the same vehicle manifest/model service.
+3. Define a city-independent vehicle state/configuration contract and per-vehicle
+   physics profiles in the vehicle manifest or a dedicated physics-profile registry.
+4. Implement and integrate ONE authoritative physics system for player and AI vehicles,
+   then remove tickDrive() movement, traffic step()/pose() movement, old collision
+   movement paths, and all independent wheel/suspension animation controllers.
+5. Make traffic AI submit steering/speed/route intent to the solver; it must not move
+   vehicle transforms or integrate velocity itself.
+6. Add automated architecture checks that fail if legacy movement paths return.
 
 The target future architecture is ONE authoritative physics system for every vehicle:
 - No active Arcade controller alongside it.
@@ -316,7 +348,35 @@ Never:
 - Make city files responsible for vehicle model catalogues.
 - Delete working systems without checking every caller and dependency.
 
-10. CURRENT BRANCH / STATUS SNAPSHOT
+10. VERIFIED CODE AUDIT — 2027-01-02
+-----------------------------------
+Files inspected on vehicle-glb-assets:
+- REDLINE-X-EGYPT-WORLD-v35.html
+- redline-vehicle-models.js
+- redline-traffic.js
+- redline-ground.js
+- assets/vehicles/vehicle-manifest.json
+- assets/vehicles/README.md
+- scripts/integrate_vehicle_glb.py
+- .github/workflows/vehicle-glb-integration.yml
+- .github/workflows/pages.yml
+- index.html
+- README.md
+
+Confirmed:
+- Manifest contains 9 records, all enabled, with unique slots and player/traffic roles.
+- Vehicle GLB loading is manifest-driven in the player loader and traffic model manager.
+- The traffic model manager and the main HTML still contain wheel-animation heuristics.
+- Player movement is still performed by tickDrive() in the main HTML.
+- AI traffic movement is still performed by redline-traffic.js step()/pose().
+- City road/world assembly is still integrated in the main HTML; city plug-in modularity
+  is not complete even though the vehicle asset catalogue is independent.
+- The integration workflow's static checks do not currently prove removal of every
+  movement controller; its forbidden-token list is only a partial regression guard.
+
+This audit is a source-code inspection, not a runtime gameplay test.
+
+11. CURRENT BRANCH / STATUS SNAPSHOT
 ------------------------------------
 Documented branch: vehicle-glb-assets
 The vehicle integration workflow run inspected on 2027-01-02 completed successfully,
@@ -333,7 +393,7 @@ No claim is made here that:
 - all legacy vehicle movement paths have been removed,
 - or the current Pages deployment is healthy.
 
-11. DOCUMENT MAINTENANCE
+12. DOCUMENT MAINTENANCE
 ------------------------
 This file is the central project map.
 Every future system change must update it in the same work session/commit:
