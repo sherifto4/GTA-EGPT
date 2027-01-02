@@ -35,7 +35,10 @@ test('all enabled vehicle GLBs have valid v2 containers and POSITION geometry', 
     assert.ok(gltf.meshes?.length, vehicle.file + ' has no meshes');
     assert.ok(gltf.accessors?.some(a => a.type === 'VEC3'), vehicle.file + ' has no VEC3 accessors');
     const nodeNames = gltf.nodes.map(n => n.name || '');
-    assert.ok(nodeNames.some(n => /wheel|tire|tyre/i.test(n) && !/steering/i.test(n)), vehicle.file + ' has no named wheel nodes');
+    const runtimeWheels = nodeNames.filter(n => /wheel|tire|tyre|rim/i.test(n) && !/steering/i.test(n) && !/collision|^COL_/i.test(n) && !/_LOD[12]?$/i.test(n));
+    assert.ok(runtimeWheels.length >= 4, vehicle.file + ' needs at least four named visual wheel nodes');
+    assert.ok(runtimeWheels.every(n => !/steering/i.test(n)), vehicle.file + ' includes steering wheel in wheel rig');
+    if (vehicle.id === 'fire-engine') assert.equal(runtimeWheels.length, 6, 'fire engine must preserve its three-axle six-wheel layout');
   }
 });
 
