@@ -1151,7 +1151,7 @@ const SPECS=[{max:50,acc:11,grip:1},{max:44,acc:9,grip:.92},{max:58,acc:14,grip:
 const SURF={road:{n:'أسفلت',top:1,drag:.012,grip:1,rough:.004},sand:{n:'رمل',top:.45,drag:.22,grip:.55,rough:.05}};
 const RATIO=[.18,.32,.5,.72,1];
 const car={gear:1,manual:false,steer:0,surf:SURF.road,kind:0,acc:0,lat:0,cockpit:false};
-const spec=()=>SPECS[carI===0?car.kind:carI<3?carI:0];
+const spec=()=>SPECS[([0,0,2,2,0,1,2,0,2][carI===0?car.kind:carI]??0)];
 function surfaceNow(){
   if(megaRoadY()!==null)return SURF.road;
   if(player.x<-(NG.end-6)){const q=nileNear(player.x,player.z);if(q.d<=q.h+1)return SURF.road}
@@ -2705,7 +2705,7 @@ const me={s:0,off:0};
 CUR={plain:[]};drawCar(0,0,-Math.PI/2,PLAYER_COL);
 const myCar=new THREE.Group();myCar.add(new THREE.Mesh(geometry(CUR.plain),std({roughness:.4,metalness:.2})));scene.add(myCar);carList=[myCar];
 const button=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;$('ui').appendChild(b);return b};
-button('غيّر العربية',()=>{ensureAlex();carList[carI].visible=false;carI=(carI+1)%carList.length;carList[carI].visible=true});
+button('غيّر العربية',()=>{const count=Math.min(9,carList.length);carList[carI].visible=false;carI=(carI+1)%count;car.kind=carI;carList[carI].visible=true});
 let alexJob=null;
 for(const[k,name]of[['world','العالم كله'],['alex','الإسكندرية'],['gate','مدخل إسكندرية'],['road','الصحراوي']])button(name,()=>{if(driving)$('drive').click();ensureAlex();setView(k)});
 {const land=new THREE.Mesh(new THREE.PlaneGeometry(16000,16000),std({color:0xc4a878,vertexColors:false}));land.rotation.x=-Math.PI/2;land.position.set(-2500,-1,-2500);scene.add(land)}
@@ -3283,7 +3283,9 @@ function tickTraffic(dt){
   const fx=driving?player.x:target[0],fz=driving?player.z:target[2];
   AI.update(dt,{x:fx,z:fz,radius:driving?340:clamp(sph.r*1.2,340,800),player:driving?player:null,dynamic:dyn,ground:groundAI,draw:0});
   vehicleManager.sync(AI.cars,dt,fx,fz,driving?320:Math.max(420,sph.r*1.6));
-  if(FLEET)for(const f of FLEET)f.m.visible=false;
+  if(FLEET){for(const p of PAINTS)p.envMapIntensity=night?.35:1.4;
+   for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);
+    f.m.visible=driving?Math.hypot(c.x-player.x,c.z-player.z)<220:sph.r<2000}}
   if(ALEX)for(const t of ALEX.traffic)t.m.visible=false;
  }catch(e){console.error(e);aiFailed=true;AI=null}
 }
