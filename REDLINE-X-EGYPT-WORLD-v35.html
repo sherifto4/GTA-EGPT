@@ -2736,7 +2736,7 @@ function updateWorld(dt){
  gRoad=my??y;py+=((my??y)-py)*(1-Math.exp(-12*dt));
  const k=carList[carI],slope=on?(yAt(n.s+2)-yAt(n.s-2))/4:0;
  k.position.set(player.x,py,player.z);k.rotation.order='YXZ';k.rotation.y=player.h;k.rotation.x=-Math.atan(slope*(Math.sin(player.h)*n.tx+Math.cos(player.h)*n.tz));
- for(const w of k.userData.wheelParts||[]){w.node.rotation.x+=player.speed*dt/.46;if(w.front)w.node.rotation.y=car.steer*.48;}
+ for(const w of k.userData.wheelParts||[])spinWheel(w,player.speed*dt,car.steer*.48);
  const fx=driving?player.x:target[0],fz=driving?player.z:target[2];
  let made=false;
  for(const d of DESERT){const r=Math.hypot(d.p.x-fx,d.p.z-fz);
@@ -2750,7 +2750,7 @@ function updateWorld(dt){
   if(show){ALEX.waves.offset.x+=dt*.012;ALEX.waves.offset.y+=dt*.02;
    const L=AS1-AS0;me.s=n.q??AS0-999;me.off=n.q===null?99:n.off;
    for(const t of ALEX.traffic){let gap=1e9;for(const o of[...ALEX.traffic,me]){if(o===t||Math.abs(o.off-t.off)>2)continue;const g=(((o.s-t.s)*t.dir)%L+L)%L;if(g>0&&g<gap)gap=g}
-    t.s+=Math.max(0,Math.min(t.speed*dt,gap-10))*t.dir;if(t.s>AS1)t.s=AS0;if(t.s<AS0)t.s=AS1;ALEX.place(t);for(const w of t.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.abs(t.speed||0)*dt/.46}
+    t.s+=Math.max(0,Math.min(t.speed*dt,gap-10))*t.dir;if(t.s>AS1)t.s=AS0;if(t.s<AS0)t.s=AS1;ALEX.place(t);for(const w of t.m.userData.wheelParts||[])spinWheel(w,(t.speed||0)*dt*(t.dir||1));
     t.m.visible=!driving?sph.r<500:Math.hypot(t.m.position.x-(player.x-OX)*CR+(player.z-OZ)*SR,t.m.position.z-(player.x-OX)*SR-(player.z-OZ)*CR)<350}
    for(const m of ALEX.lod){const b=m.boundingSphere,[x,z]=toWorld(b.center.x,b.center.z);m.visible=driving?Math.hypot(x-player.x,z-player.z)-b.radius<320*(m.userData.thin?.45:1):sph.r<500||sph.r<1500&&b.radius>40&&!m.userData.thin}}}}
 /* ===== مدينة النيل (مدموجة) ===== */
@@ -3289,7 +3289,7 @@ function tickTraffic(dt){
   AI.update(dt,{x:fx,z:fz,radius:driving?340:clamp(sph.r*1.2,340,800),player:driving?player:null,dynamic:dyn,ground:groundAI,draw:0});
   vehicleManager.sync(AI.cars,dt,fx,fz,driving?320:Math.max(420,sph.r*1.6));
   if(FLEET){for(const p of PAINTS)p.envMapIntensity=night?.35:1.4;
-   for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);for(const w of f.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.max(0,c.v||0)*dt/.46;if(w.front)w.node.rotation.y=(c.turn?.t||0)*.35}
+   for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);for(const w of f.m.userData.wheelParts||[])spinWheel(w,(c.v||0)*dt,c.turn?.t||0);
     f.m.visible=driving?Math.hypot(c.x-player.x,c.z-player.z)<220:sph.r<2000}}
   /* Alexandria traffic remains visible with its GLB replacements. */
  }catch(e){console.error(e);aiFailed=true;AI=null}
@@ -3402,12 +3402,36 @@ async function loadCairoCars(){
   const LENGTHS=[4.5,5,5.2,4.8,4.7,4.5,9.5,7.4,4.6];
   const models=[];
   const wheelRE=/wheel|tyre|tire|rim/i,doorRE=/door/i,hoodRE=/hood|bonnet/i,trunkRE=/trunk|boot/i;
+  function wheelState(node){
+    let axis=new THREE.Vector3(1,0,0),radius=.36,mesh=null;
+    node.traverse(o=>{if(!mesh&&o.isMesh&&o.geometry)mesh=o});
+    if(mesh){
+      const g=mesh.geometry;
+      if(!g.boundingBox)g.computeBoundingBox();
+      const b=g.boundingBox;
+      if(b){
+        const d=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z],k=d.indexOf(Math.min(...d));
+        axis.set(k===0?1:0,k===1?1:0,k===2?1:0);
+        const r=d.filter((_,i)=>i!==k).sort((a,b)=>b-a);
+        radius=Math.max(.16,(r[0]+r[1])*.25);
+      }
+    }
+    const box=new THREE.Box3().setFromObject(node),size=box.getSize(new THREE.Vector3());
+    radius=Math.max(radius,Math.min(size.x,size.y,size.z)*.5);
+    return {base:node.rotation.clone(),baseQ:node.quaternion.clone(),axis,radius,spin:0};
+  }
+  function spinWheel(w,distance,steer=0){
+    w.spin+=distance/Math.max(.16,w.radius);
+    const spinQ=new THREE.Quaternion().setFromAxisAngle(w.axis,w.spin);
+    const steerQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),w.front?steer:0);
+    w.node.quaternion.copy(w.baseQ).multiply(steerQ).multiply(spinQ);
+  }
   function decorateVehicle(group){
     const wheels=[],doors=[],hoods=[],trunks=[];
     group.updateMatrixWorld(true);
     group.traverse(o=>{
       const name=(o.name||'').toLowerCase();
-      if(wheelRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);wheels.push({node:o,front:p.z>0,base:o.rotation.clone()})}
+      if(wheelRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);wheels.push({node:o,front:p.z>0,...wheelState(o)})}
       if(doorRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);doors.push({node:o,side:p.x<0?-1:1,base:o.rotation.clone()})}
       if(hoodRE.test(name))hoods.push({node:o,base:o.rotation.clone()});
       if(trunkRE.test(name))trunks.push({node:o,base:o.rotation.clone()});
