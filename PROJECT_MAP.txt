@@ -598,10 +598,29 @@ Detection and articulation rules:
 Verification status:
 - Source inspection confirmed primary visual wheel node names in all nine GLBs and
   excluded the known LOD/collision duplicates from runtime selection.
-- Automated tests are added but must pass in GitHub Actions before this change is
-  considered CI-verified.
+- Automated architecture validation passed on commit cc5adf1 (workflow run #29).
+- GLB integration workflow #56 passed on commit 37de900. It re-generated the HTML,
+  syntax-checked all inline scripts, validated all nine GLB v2 files, and committed
+  the resulting HTML as 21a7ad9.
 - No manual browser drive test, all-nine-model wheel alignment check, or Redmi 12C
   performance test has yet been completed. Do not claim every wheel has been visually
   proven to rotate/steer correctly until those tests are recorded.
 - The existing Pages deployment is still separately failing; this change does not
   establish a playable published URL.
+
+
+FINAL VERIFICATION SNAPSHOT — 2027-01-02
+----------------------------------------
+Target branch head at documentation update: 21a7ad92ff13cf86e08f26374e95135bd223d1f1.
+- Branch: vehicle-glb-assets only. main was not modified or merged.
+- Architecture validation run #29: SUCCESS (signed spin tests, reverse direction,
+  frame-rate subdivision, wheel asset inventory, HTML integration and module syntax).
+- GLB integration run #56: SUCCESS (integration script, generated HTML syntax, all
+  nine GLB v2 headers/manifest checks).
+- Generated HTML was re-fetched after the integration commit: shared wheel module
+  import present, three gameplay updateWheelRig call sites present, old fixed-radius
+  player and one-way traffic wheel expressions absent.
+- GitHub Pages deploy run #90: FAILURE. The job log endpoint returned BlobNotFound;
+  the deploy root cause is not available from the returned GitHub Actions data.
+- No browser/manual drive test, wheel-pivot alignment check, or Redmi 12C device
+  performance test has been performed. Wheel visuals remain NOT YET VERIFIED.
