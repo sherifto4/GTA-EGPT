@@ -117,6 +117,12 @@ replace_once(
 "player wheel animation"
 )
 
+replace_once(
+"ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);",
+"ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);\\nconst partButtons=[['الأبواب','doors'],['الكبوت','hood'],['الشنطة','trunk']].map(([label,part])=>{let open=false;const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const k=carList[carI],ok=k?.userData?.setPart?.(part,!open);if(ok)open=!open;else b.textContent=label+' · غير متاح'};ctrl.appendChild(b);return b});",
+"player vehicle moving-part controls"
+)
+
 
 replace_once(
 "const spec=()=>SPECS[carI===0?car.kind:carI<3?carI:0];",
