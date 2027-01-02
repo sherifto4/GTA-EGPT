@@ -214,5 +214,92 @@ replace_once(
 "show controls only for available GLB parts"
 )
 
+# Remove Alexandria's embedded GLB payloads and procedural vehicle geometry.
+def replace_region(start_marker, end_marker, replacement, label):
+    global source
+    start_at = source.find(start_marker)
+    end_at = source.find(end_marker, start_at + len(start_marker))
+    if start_at < 0 or end_at < 0:
+        raise SystemExit(f"{label}: region boundaries not found")
+    current = source[start_at:end_at]
+    if replacement.strip() in current:
+        return
+    source = source[:start_at] + replacement + source[end_at:]
+
+replace_region(
+    "function vehicle(type,color){",
+    "\nyield;\n// hero sedan (original design)",
+    "function vehicle(){const g=new THREE.Group();scene.add(g);return g}\n",
+    "remove Alexandria procedural traffic vehicle geometry"
+)
+replace_region(
+    "function hero(){",
+    "\nconst traffic=[];",
+    "function hero(){const g=new THREE.Group();scene.add(g);return g}\n",
+    "remove Alexandria procedural hero vehicle geometry"
+)
+replace_region(
+    "// traffic optimisation: one mesh per material in each vehicle",
+    "\nconst me={m:hero(),s:-60,off:6,v:0};",
+    "",
+    "remove obsolete procedural vehicle geometry merger"
+)
+alex_loader = r'''async function loadCars(){
+  const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+  const loader=new GLTFLoader();
+  const manifestUrl=new URL('./assets/vehicles/vehicle-manifest.json',import.meta.url).href;
+  const response=await fetch(manifestUrl);
+  if(!response.ok)throw new Error('Vehicle manifest HTTP '+response.status);
+  const registry=await response.json();
+  const entries=(registry.vehicles||[]).filter(v=>v&&v.enabled!==false&&v.file&&v.roles?.includes('player')).sort((a,b)=>a.slot-b.slot);
+  if(!entries.length)throw new Error('No enabled Alexandria/player GLB vehicles in vehicle-manifest.json');
+  const templates=new Map();
+  function decorate(group){
+    const wheels=[],doors=[],hoods=[],trunks=[];
+    group.updateMatrixWorld(true);
+    group.traverse(o=>{
+      const name=o.name||'',p=new THREE.Vector3();o.getWorldPosition(p);
+      if(/wheel|tire|tyre|rim/i.test(name))wheels.push({node:o,front:p.z>0,base:o.rotation.clone()});
+      if(/door/i.test(name))doors.push({node:o,side:p.x<0?-1:1,base:o.rotation.clone()});
+      if(/hood|bonnet/i.test(name))hoods.push({node:o,base:o.rotation.clone()});
+      if(/trunk|boot/i.test(name))trunks.push({node:o,base:o.rotation.clone()});
+    });
+    group.userData.vehicle=true;group.userData.wheelParts=wheels;group.userData.wheels=wheels.map(w=>w.node);
+    group.userData.vehicleParts={doors,hoods,trunks};
+    group.userData.setPart=(part,open)=>{
+      const list=part==='doors'?doors:part==='hood'?hoods:part==='trunk'?trunks:[];
+      for(const p of list){p.node.rotation.copy(p.base);if(open){if(part==='doors')p.node.rotation.y+=.85*(p.side||1);else p.node.rotation.x+=(part==='hood'?.55:-.55)}}
+      return list.length>0;
+    };
+    return group;
+  }
+  for(const entry of entries){
+    const gltf=await loader.loadAsync(new URL(entry.file,manifestUrl).href);
+    const model=gltf.scene||gltf.scenes?.[0];
+    if(!model)throw new Error('GLB scene missing: '+entry.file);
+    model.updateMatrixWorld(true);
+    let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
+    if(!Number.isFinite(size.x+size.y+size.z)||Math.max(size.x,size.z)<.01)throw new Error('Invalid GLB bounds: '+entry.file);
+    if(size.x>size.z)model.rotation.y=Math.PI/2;
+    model.updateMatrixWorld(true);
+    box=new THREE.Box3().setFromObject(model);size=box.getSize(new THREE.Vector3());
+    model.scale.multiplyScalar((Number(entry.targetLength)||4.6)/Math.max(size.x,size.z));
+    model.updateMatrixWorld(true);
+    box=new THREE.Box3().setFromObject(model);const center=box.getCenter(new THREE.Vector3());
+    model.position.set(-center.x,-box.min.y,-center.z);
+    const root=new THREE.Group();root.add(model);decorate(root);templates.set(entry.id,root);
+  }
+  const first=templates.get(entries[0].id);
+  me.m.clear();me.m.add(first.clone(true));decorate(me.m);
+  return entries.map(entry=>{const group=templates.get(entry.id).clone(true);return decorate(group)});
+}
+'''
+replace_region(
+    "async function loadCars(){",
+    "\nfunction place(v)",
+    alex_loader,
+    "replace embedded Alexandria GLB payloads with manifest loader"
+)
+
 path.write_text(source, encoding="utf-8")
 print("Integrated nine GLB player vehicles and traffic fleet.")
