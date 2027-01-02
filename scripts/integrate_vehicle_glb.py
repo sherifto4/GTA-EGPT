@@ -330,5 +330,82 @@ replace_once(
 "remove procedural traffic rendering fallback"
 )
 
+
+# Keep the shared physics-driven wheel rig in generated HTML as well as in the hand-edited page.
+wheel_import = "const {createWheelRig,updateWheelRig}=await import('./redline-wheel-system.js');"
+manager_import = "const {createVehicleManager}=await import('./redline-vehicle-models.js');"
+if wheel_import not in source and manager_import in source:
+    source = source.replace(manager_import, manager_import + "\\n" + wheel_import, 1)
+
+def replace_function(name, replacement):
+    global source
+    pattern = rf"  function {name}\\(group\\)\\{{[\\s\\S]*?\\n  \\}}"
+    source, count = re.subn(pattern, replacement, source, count=1)
+    if count != 1:
+        raise SystemExit(f"Could not patch generated {name}() wheel rig")
+
+replace_function("decorateVehicle", """  function decorateVehicle(group){
+    const doors=[],hoods=[],trunks=[];
+    group.updateMatrixWorld(true);
+    const entry=group.userData.vehicleEntry||group.children.find(o=>o.userData?.vehicleEntry)?.userData.vehicleEntry||{};
+    const wheelRig=createWheelRig(THREE,group,entry);
+    group.traverse(o=>{
+      const name=(o.name||'').toLowerCase();
+      if(doorRE.test(name)){const p=new THREE.Vector3();o.getWorldPosition(p);doors.push({node:o,side:p.x<0?-1:1,base:o.rotation.clone()})}
+      if(hoodRE.test(name))hoods.push({node:o,base:o.rotation.clone()});
+      if(trunkRE.test(name))trunks.push({node:o,base:o.rotation.clone()});
+    });
+    group.userData.wheelRig=wheelRig;
+    group.userData.wheelParts=wheelRig.wheels;
+    group.userData.wheels=wheelRig.wheels.map(w=>w.node);
+    group.userData.vehicleParts={doors,hoods,trunks};
+    group.userData.setPart=(part,open)=>{
+      const list=part==='doors'?doors:part==='hood'?hoods:part==='trunk'?trunks:[];
+      for(const p of list){p.node.rotation.copy(p.base);if(open){if(part==='doors')p.node.rotation.y+=.85*(p.side||1);else p.node.rotation.x+=(part==='hood'?.55:-.55)}}
+      return list.length>0;
+    };
+    return group;
+  }""")
+replace_function("decorate", """  function decorate(group){
+    const doors=[],hoods=[],trunks=[];
+    group.updateMatrixWorld(true);
+    const entry=group.userData.vehicleEntry||group.children.find(o=>o.userData?.vehicleEntry)?.userData.vehicleEntry||{};
+    const wheelRig=createWheelRig(THREE,group,entry);
+    group.traverse(o=>{
+      const name=o.name||'',p=new THREE.Vector3();o.getWorldPosition(p);
+      if(/door/i.test(name))doors.push({node:o,side:p.x<0?-1:1,base:o.rotation.clone()});
+      if(/hood|bonnet/i.test(name))hoods.push({node:o,base:o.rotation.clone()});
+      if(/trunk|boot/i.test(name))trunks.push({node:o,base:o.rotation.clone()});
+    });
+    group.userData.vehicle=true;group.userData.wheelRig=wheelRig;group.userData.wheelParts=wheelRig.wheels;group.userData.wheels=wheelRig.wheels.map(w=>w.node);
+    group.userData.vehicleParts={doors,hoods,trunks};
+    group.userData.setPart=(part,open)=>{
+      const list=part==='doors'?doors:part==='hood'?hoods:part==='trunk'?trunks:[];
+      for(const p of list){p.node.rotation.copy(p.base);if(open){if(part==='doors')p.node.rotation.y+=.85*(p.side||1);else p.node.rotation.x+=(part==='hood'?.55:-.55)}}
+      return list.length>0;
+    };
+    return group;
+  }""")
+source = source.replace(
+    "const root=new THREE.Group();root.add(model);root.scale.setScalar(entry.targetLength/Math.max(size.x,size.z));\\n    decorateVehicle(root);models[i]=root;",
+    "const root=new THREE.Group();root.add(model);root.scale.setScalar(entry.targetLength/Math.max(size.x,size.z));\\n    root.userData.vehicleEntry=entry;decorateVehicle(root);models[i]=root;"
+)
+source = source.replace(
+    "const root=new THREE.Group();root.add(model);decorate(root);templates.set(entry.id,root);",
+    "const root=new THREE.Group();root.add(model);root.userData.vehicleEntry=entry;decorate(root);templates.set(entry.id,root);"
+)
+source = source.replace(
+    "for(const w of k.userData.wheelParts||[]){w.node.rotation.x+=player.speed*dt/.46;if(w.front)w.node.rotation.y=car.steer*.48;}",
+    "updateWheelRig(k.userData.wheelRig,{speed:player.speed,steer:car.steer,dt,wheelTravel:gPlayer.travel||null});"
+)
+source = source.replace(
+    "for(const w of f.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.max(0,c.v||0)*dt/.46;if(w.front)w.node.rotation.y=(c.turn?.t||0)*.35}",
+    "updateWheelRig(f.m.userData.wheelRig,{speed:c.v||0,steer:c.turn?.t||0,dt,wheelTravel:c.gp?.travel||null})"
+)
+source = source.replace(
+    "for(const w of t.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.abs(t.speed||0)*dt/.46}",
+    "updateWheelRig(t.m.userData.wheelRig,{speed:(t.speed||0)*(t.dir||1),steer:0,dt})"
+)
+
 path.write_text(source, encoding="utf-8")
 print("Integrated nine GLB player vehicles and traffic fleet.")
