@@ -599,10 +599,15 @@ root.RedlineGround={create};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script src="./redline-city-registry.js"></script>
+<script src="./cities/egypt/roads.js"></script>
 <script type="module">
 const THREE=await import('three').catch(e=>{document.body.innerHTML='<p style="padding:20px">تعذر تحميل Three.js، تأكد من اتصال الإنترنت.</p>';throw e});
 const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
 const {createVehicleManager}=await import('./redline-vehicle-models.js');
+const cityRegistry=RedlineCityRegistry.create();
+await cityRegistry.load(new URL('./assets/cities/city-manifest.json',import.meta.url).href);
+cityRegistry.register('egypt-world',RedlineCityData.createEgyptRoads);
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function rnd(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
@@ -3179,19 +3184,8 @@ function tickGround(dt){
 let AI=null,aiFailed=false,aiMega=false,aiFleet=null,aiLocal=[],aiLevel=2;
 try{const v=localStorage.getItem('redline-x.traffic');if(v!==null&&+v>=0&&+v<4)aiLevel=+v}catch(e){}
 function aiRoads(){
- const R=[],road=(a,b,hw,lim,reg)=>{const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/14));R.push({p:Array.from({length:n+1},(_,i)=>[a[0]+(b[0]-a[0])*i/n,0,a[1]+(b[1]-a[1])*i/n]),hw,lim,reg})};
- for(const r of[-256,-140,-70,0,70,140,256]){const e=Math.abs(r)===140?150:256;road([-e,r],[e,r],6,11,'cairo');road([r,-e],[r,e],6,11,'cairo')}
- for(const g of gates){const a=g.sg*140,b=g.sg*g.end;g.onX?road([a,g.c],[b,g.c],6,11,'cairo'):road([g.c,a],[g.c,b],6,11,'cairo')}
- for(const s of LINKS)road([s[0],s[1]],[s[2],s[3]],Math.min(s[4]||7,8.3),13,'nile');
- for(const s of NILE.segs)road([s[0],s[1]],[s[2],s[3]],8,12,'nile');
- for(const r of R)if(r.reg==='nile')for(const p of r.p){const[lx,lz]=nileL(p[0],p[2]);if(Math.abs(lx-44)<40&&lz>-700&&lz<-330)p[1]=NILE.deck(lz/1.25+470)*NS_}
- const d=[];for(let i=0;i<PATH.length;i+=4)d.push(PATH[i]);if(d[d.length-1]!==PATH[PATH.length-1])d.push(PATH[PATH.length-1]);
- for(let i=1;i<d.length;i++)R.push({p:[d[i-1],d[i]].map(q=>[q.x,yAt(q.s),q.z]),hw:4.8+5*clamp((d[i].s-20)/100,0,1),lim:20,reg:'desert'});
- if(MEGA){R.push(...MEGA.aiRoads);
-  /* join the link road to the Nile ring it stops just short of */
-  const L=MEGA.aiRoads[MEGA.aiRoads.length-1].p,top=L[0][2]<L[L.length-1][2]?L[0]:L[L.length-1];let best=null,bd=25;for(const s of LINKS){const dx=s[2]-s[0],dz=s[3]-s[1],u=clamp(((top[0]-s[0])*dx+(top[2]-s[1])*dz)/(dx*dx+dz*dz||1),0,1),x=s[0]+dx*u,z=s[1]+dz*u,d=Math.hypot(x-top[0],z-top[2]);if(d<bd){bd=d;best=[x,z]}}
-  if(best)road(best,[top[0],top[2]],6,13,'nile')}
- return R}
+ return cityRegistry.buildRoads('egypt-world',{gates,LINKS,NILE,nileL,PATH,yAt,clamp,MEGA,NS_});
+}
 function aiBuild(){AI.setRoads(aiRoads(),[{c:[0,0],r:20,hw:5,reg:'cairo'},{c:nileW(29,-15),r:21,hw:5,reg:'nile'}])}
 function tickTraffic(dt){
  if(aiFailed)return;
