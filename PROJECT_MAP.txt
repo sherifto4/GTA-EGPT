@@ -1,0 +1,33 @@
+GTA-EGPT — VEHICLE SYSTEM PROJECT MAP
+Last updated: 2027-01-02
+Target branch: main
+
+FILES
+- REDLINE-X-EGYPT-WORLD-v35.html
+  Main game runtime, player driving controls, Cairo GLB fleet, proximity-based vehicle entry.
+- assets/vehicles/vehicle-manifest.json
+  Vehicle catalogue for the nine real GLB models stored in assets/vehicles/.
+- redline-wheel-system.js
+  Shared wheel rig: signed forward/reverse rotation, front axle steering, Ackermann inner/outer wheel angles, optional suspension travel.
+- redline-vehicle-models.js
+  Manifest-driven GLB traffic renderer, wheel rig integration, active vehicle proximity query and removal when a traffic car is taken over.
+- scripts/integrate_realistic_vehicle_controls.py
+  Idempotent integration script for connecting the shared rig to the main game HTML and removing procedural traffic fallback.
+- tests/vehicle-wheel-system.test.js
+  Automated checks for signed rotation, frame subdivision, invalid inputs and game integration markers.
+- .github/workflows/vehicle-runtime-integration.yml
+  Runs integration and tests on main, then commits generated HTML integration to main.
+
+RUNTIME RULES
+- The main branch is the source of truth for game testing and all future updates.
+- Real GLB assets are the only permitted visible road-vehicle models. If a GLB fails to load, log the error; do not display the old procedural cartoon fallback.
+- Player wheels use actual signed speed and steering input. Front wheels use Ackermann geometry; rear wheels do not steer.
+- Traffic GLB wheels use signed AI speed and steering intent.
+- Nearby rendered AI GLB cars can be selected for takeover; the selected AI vehicle is removed from traffic simulation before the player takes control.
+- Existing player driving, camera, city, traffic, and vehicle-part functions must be preserved unless specifically migrated and tested.
+
+VALIDATION LIMITS
+- Automated tests verify code contracts and math, not visual alignment of every GLB wheel pivot.
+- Browser testing is still required for visible wheel direction, steering direction, entering/exiting all vehicle types, and GLB loading.
+- Redmi 12C performance testing is required before claiming mobile performance is acceptable.
+- Never claim GitHub Pages deployment or in-game visual success without checking the workflow and the live game.
