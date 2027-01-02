@@ -2671,7 +2671,7 @@ function updateWorld(dt){
  gRoad=my??y;py+=((my??y)-py)*(1-Math.exp(-12*dt));
  const k=carList[carI],slope=on?(yAt(n.s+2)-yAt(n.s-2))/4:0;
  k.position.set(player.x,py,player.z);k.rotation.order='YXZ';k.rotation.y=player.h;k.rotation.x=-Math.atan(slope*(Math.sin(player.h)*n.tx+Math.cos(player.h)*n.tz));
- for(const w of k.userData.wheelParts||[]){w.node.rotation.x+=player.speed*dt/.46;if(w.front)w.node.rotation.y=car.steer*.48;}
+ updateWheelRig(k.userData.wheelRig,{speed:player.speed,steer:car.steer,dt,wheelTravel:gPlayer.travel||null});
  const fx=driving?player.x:target[0],fz=driving?player.z:target[2];
  let made=false;
  for(const d of DESERT){const r=Math.hypot(d.p.x-fx,d.p.z-fz);
@@ -3205,7 +3205,7 @@ function tickTraffic(dt){
   AI.update(dt,{x:fx,z:fz,radius:driving?340:clamp(sph.r*1.2,340,800),player:driving?player:null,dynamic:dyn,ground:groundAI,draw:0});
   vehicleManager.sync(AI.cars,dt,fx,fz,driving?320:Math.max(420,sph.r*1.6));
   if(FLEET){for(const p of PAINTS)p.envMapIntensity=night?.35:1.4;
-   for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);for(const w of f.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.max(0,c.v||0)*dt/.46;if(w.front)w.node.rotation.y=(c.turn?.t||0)*.35}
+   for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);updateWheelRig(f.m.userData.wheelRig,{speed:c.v||0,steer:c.turn?.t||0,dt,wheelTravel:c.gp?.travel||null})
     f.m.visible=driving?Math.hypot(c.x-player.x,c.z-player.z)<220:sph.r<2000}}
   /* Alexandria traffic remains visible with its GLB replacements. */
  }catch(e){console.error(e);aiFailed=true;AI=null}
