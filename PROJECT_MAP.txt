@@ -1,0 +1,348 @@
+REDLINE-X / GTA-EGPT
+PROJECT MAP AND DEVELOPMENT GUIDE
+=================================
+
+Document: PROJECT_MAP.txt
+Repository: https://github.com/sherifto4/GTA-EGPT
+Documented branch: vehicle-glb-assets
+Last documented revision: 2027-01-02
+Purpose: Give developers and reviewers one reliable starting point for understanding the project structure, current systems, responsibilities, dependencies, and safe extension rules.
+
+IMPORTANT STATUS RULE
+---------------------
+This document distinguishes CURRENT IMPLEMENTED STRUCTURE from PLANNED WORK.
+A feature listed under PLANNED is not implemented merely because it is described here.
+Update this file in the same change/commit whenever a system is added, removed, renamed, replaced, or its responsibility/dependency changes.
+Do not claim a runtime test passed unless it was actually performed. CI syntax/asset checks are not the same as playing the game on a real device.
+
+1. PROJECT OVERVIEW
+-------------------
+REDLINE-X / GTA-EGPT is a browser-based 3D open-world driving game project.
+The main game is currently delivered as a large HTML entry file using Three.js and JavaScript.
+The repository also contains separate JavaScript modules for traffic, ground contact, and vehicle model management, plus external GLB vehicle assets.
+
+Main goals of the current architecture:
+- Keep vehicle model files independent from city/world files.
+- Keep one central vehicle catalogue (vehicle-manifest.json).
+- Allow each vehicle to be enabled/disabled and assigned roles without editing city code.
+- Keep traffic routing/AI, ground contact, and 3D model rendering in separate modules.
+- Make future city expansion independent of the vehicle asset catalogue.
+- Move toward one unified realistic vehicle physics system. This physics replacement is a future task, not yet confirmed as implemented.
+
+2. REPOSITORY STRUCTURE
+-----------------------
+/
+  README.md
+    Repository landing/readme file. Keep it useful and point readers to this map.
+
+  index.html
+    Small web entry/redirect page that opens REDLINE-X-EGYPT-WORLD-v35.html.
+
+  REDLINE-X-EGYPT-WORLD-v35.html
+    Main game page and current large application entry.
+    Contains the world/game integration and existing gameplay systems.
+    Vehicle loading is connected to the central vehicle manifest by the vehicle integration script.
+    Avoid adding new hard-coded vehicle catalogues here.
+
+  redline-vehicle-models.js
+    Standalone GLB vehicle asset manager for traffic.
+    Reads assets/vehicles/vehicle-manifest.json.
+    Loads models, creates/reuses instances, selects models by traffic class,
+    updates visual transforms and wheel/part visuals, and exposes sync/setPart/loadAll/dispose.
+    This is a MODEL/RENDERING manager, not a realistic vehicle physics engine.
+
+  redline-traffic.js
+    Standalone traffic AI and road-network module.
+    Builds a road graph from road polylines and roundabouts, and manages traffic logic.
+    Its header documents the interface RedlineTraffic.create({THREE, scene}) and road data:
+    p (world-space points), hw (half-width), lim (speed limit), reg (region).
+    Keep traffic route/AI responsibilities separate from GLB asset catalogue and vehicle physics.
+    Do not add GLB filenames or model geometry to this module.
+
+  redline-ground.js
+    Standalone ground-contact helper.
+    Reads scene geometry and indexes suitable ground triangles for wheel probes.
+    Its documented purpose is four independent wheel probes against the real surface,
+    providing body height, pitch, roll, and wheel travel information.
+    It does not own vehicle model assets and should not modify city meshes.
+
+  assets/
+    vehicles/
+      README.md
+        Vehicle asset workflow and enable/disable instructions.
+      vehicle-manifest.json
+        Single source of truth for vehicle metadata and availability.
+      *.glb
+        Independent 3D vehicle model files.
+
+  scripts/
+    integrate_vehicle_glb.py
+      Build/integration script that patches the main HTML to connect vehicle loading
+      to the central manifest and removes obsolete embedded/procedural vehicle paths
+      checked by CI. If changing the generated integration, update this script as well
+      so the next workflow run does not reintroduce old code.
+
+  .github/
+    workflows/
+      pages.yml
+        Publishes the repository website using GitHub Pages.
+      vehicle-glb-integration.yml
+        Runs the GLB integration script and validates JavaScript, manifest entries,
+        and GLB v2 file headers, then commits generated HTML changes to vehicle-glb-assets.
+
+  Untitled (3).pdf / Untitled (4).pdf
+    Existing PDF reference files. Their contents have not been mapped in this document;
+    inspect them before relying on them for technical requirements.
+
+3. VEHICLE ASSET SYSTEM (CURRENT)
+---------------------------------
+Canonical catalogue:
+  assets/vehicles/vehicle-manifest.json
+
+Manifest properties:
+- version: manifest schema/version indicator.
+- format: current asset format (GLB).
+- basePath: asset directory.
+- sourceOfTruth: marks this file as the canonical catalogue.
+- vehicles: list of vehicle records.
+- rendering: current intended rendering mode.
+- maxVisibleDefault: catalogue-level visible vehicle target/default.
+
+Each vehicle record currently uses:
+- id: stable unique identifier.
+- file: GLB filename relative to assets/vehicles/.
+- class: vehicle category used by traffic selection.
+- slot: stable unique non-negative index; do not renumber existing vehicles.
+- targetLength: approximate in-world length used for normalization.
+- enabled: true/false availability switch.
+- roles: permitted use, currently player and/or traffic.
+
+Current catalogue snapshot (2027-01-02):
+- 9 registered GLB vehicle records.
+- All 9 records are currently enabled.
+- Existing classes include car, sports, taxi, bus, emergency, and police.
+- The exact source of truth is always the manifest, not this summary.
+
+Current GLB filenames:
+- champagne-grand-coupe.glb
+- silver-long-tail.glb
+- orange-track-special.glb
+- slate-shark-supercar.glb
+- steel-blue-fastback.glb
+- city-taxi.glb
+- school-bus.glb
+- fire-engine.glb
+- police-pursuit-saloon.glb
+
+Enable/disable:
+- To disable a vehicle, set its manifest enabled field to false.
+- To enable it again, set enabled to true.
+- Use roles to control whether it is eligible for player use or traffic use.
+- Do not delete or renumber other vehicles to disable one.
+- Keep id and slot stable after publication.
+
+Adding a vehicle:
+1. Add the GLB file under assets/vehicles/.
+2. Add one manifest record with a unique id and unused stable slot.
+3. Set class, targetLength, enabled, and roles.
+4. Validate the GLB file and manifest.
+5. Confirm both the player loading path and traffic manager consume the manifest.
+6. Update this PROJECT_MAP.txt and assets/vehicles/README.md if the workflow changes.
+
+Model limitations:
+- Wheel/door/hood/trunk visual animation depends on meaningful node names and hierarchy in the GLB.
+- The manager detects likely parts by node names (wheel/tire/tyre/rim, door, hood/bonnet, trunk/boot).
+- A model without suitable named parts may render but cannot provide those specific part animations automatically.
+- A valid GLB file is not proof that its scale, orientation, materials, wheels, or animations look correct in the game. Those require visual testing.
+
+4. SYSTEM RESPONSIBILITIES AND DATA FLOW
+----------------------------------------
+A. World / game page
+   REDLINE-X-EGYPT-WORLD-v35.html
+   Owns the integrated game page and world/game runtime.
+
+B. Traffic AI
+   redline-traffic.js
+   Consumes road/network information and updates traffic AI state.
+   It should not own vehicle GLB file paths.
+
+C. Vehicle model rendering
+   redline-vehicle-models.js
+   Reads the manifest, loads eligible GLBs, chooses visual models for traffic,
+   creates/reuses visible instances, and applies visual transforms.
+   It follows traffic state; it must not become a second independent movement controller.
+
+D. Ground contact
+   redline-ground.js
+   Samples the actual world surface and provides ground-contact information.
+   It should not own model selection, traffic routes, or city definitions.
+
+E. Vehicle catalogue
+   assets/vehicles/vehicle-manifest.json
+   Defines which model assets exist and where they may be used.
+   Cities should reference traffic/world data, not duplicate this catalogue.
+
+F. Integration/build
+   scripts/integrate_vehicle_glb.py and GitHub Actions
+   Keep generated HTML integration reproducible and validate changes before commit/deploy.
+
+Conceptual data flow:
+   City/world road data
+       -> traffic road graph and AI state
+       -> vehicle state (position, heading, speed, etc.)
+       -> vehicle model manager
+       -> visible GLB instance in the Three.js scene
+
+   Vehicle manifest
+       -> player/garage model loader
+       -> eligible GLB models
+
+   Vehicle manifest
+       -> redline-vehicle-models.js
+       -> traffic GLB instances
+
+   World ground geometry
+       -> redline-ground.js
+       -> ground-contact samples for vehicle systems
+
+This is a responsibility map. Verify exact runtime call order in the main HTML before changing integration points.
+
+5. CITY-INDEPENDENT ARCHITECTURE RULES
+--------------------------------------
+- A city defines world geometry, roads, lanes, traffic routes, spawn zones, and city-specific settings.
+- A city must not embed or duplicate GLB vehicle files.
+- The vehicle registry is global and independent of any one city.
+- A new city should connect its road/traffic data to the shared traffic system.
+- A new city should not require editing vehicle filenames or model definitions.
+- A new vehicle should not require editing city files.
+- Keep vehicle IDs and slots stable across city expansions and future game versions.
+- If city-specific vehicle restrictions are needed, use explicit city configuration or roles/tags rather than copying model definitions.
+- Avoid hidden fallback procedural cars. If a GLB fails to load, log the error and expose the missing asset clearly.
+
+6. REALISTIC VEHICLE PHYSICS — PLANNED, NOT YET CONFIRMED
+--------------------------------------------------------
+The GLB separation is not the same as realistic driving simulation.
+The current vehicle model manager updates visible model position/rotation from vehicle state and includes visual wheel rotation/steering heuristics. This is rendering behavior, not proof of physical suspension, tire forces, braking, engine torque, or collision response.
+
+The target future architecture is ONE authoritative physics system for every vehicle:
+- No active Arcade controller alongside it.
+- No duplicate direct-position movement controller.
+- No independent wheel animation that conflicts with physical wheel state.
+- Per-vehicle physical configuration: mass, engine/torque curve, gearbox, differential,
+  brakes, tire grip, suspension, wheelbase, track width, and centre of mass.
+- Per-wheel contact, suspension travel, steering, angular speed, tire forces, and grip.
+- Physical acceleration, braking, steering, traction loss, and collision response.
+- Different configurations per vehicle while using one shared solver/architecture.
+- Traffic AI provides driving intent/targets to the same physics architecture;
+  it must not teleport cars or use a second movement system.
+- Ground contact data from redline-ground.js may support the solver, after integration is verified.
+- GLB nodes display the resulting physical state; they do not determine movement.
+
+Before claiming this system is complete, audit and remove/replace every legacy movement path
+in the main game, traffic, city updates, wheel animation, suspension, and collision code.
+Then test player and AI vehicles on flat ground, slopes, bumps, braking, steering, collisions,
+and city transitions. Record real-device performance and observed issues.
+
+7. PERFORMANCE AND DEVICE TESTING
+---------------------------------
+The project must be tested on target Android hardware as well as desktop browsers.
+A Redmi 12C has previously been identified as a target test device; treat it as a performance
+constraint when choosing model complexity, draw distance, visible traffic count, and physics
+substeps. Reconfirm current device settings and build before recording benchmarks.
+
+Measure at minimum:
+- FPS and frame time.
+- Visible vehicle count and GLB load failures.
+- Draw calls and rendered triangles.
+- Texture and geometry memory.
+- Physics update time and active body count once physics is implemented.
+- Loading time and memory use when changing cities.
+
+Do not claim performance targets are met without recorded measurements from the target device.
+
+8. BUILD, CI, AND PUBLISHING
+----------------------------
+Vehicle integration workflow:
+  .github/workflows/vehicle-glb-integration.yml
+
+Current checks include:
+- Run scripts/integrate_vehicle_glb.py.
+- Check redline-vehicle-models.js syntax with Node.
+- Extract inline JavaScript blocks from the main HTML and syntax-check them.
+- Parse the vehicle manifest.
+- Check the manifest sourceOfTruth flag and connection from the HTML.
+- Check expected registry count and unique non-negative slots.
+- Check each listed GLB file exists and has a valid GLB v2 header and declared length.
+- Check selected obsolete embedded/procedural vehicle code markers are absent.
+
+Important:
+- These are automated static/asset checks.
+- They do not prove the game boots, every GLB displays correctly, the garage works,
+  traffic behaves correctly, or Android performance is acceptable.
+- Run and inspect the workflow result after each relevant change.
+
+GitHub Pages workflow:
+  .github/workflows/pages.yml
+Publishes the repository contents through GitHub Pages when triggered on its configured branches.
+A successful integration workflow does not automatically mean the Pages deployment succeeded.
+Check the Pages workflow separately and verify the resulting game URL.
+
+9. SAFE CHANGE WORKFLOW FOR CONTRIBUTORS
+----------------------------------------
+Before changing a system:
+1. Read this file and the relevant module documentation.
+2. Inspect the current branch and actual code before assuming an older architecture still exists.
+3. Identify the authoritative owner of the behavior being changed.
+4. Search for all callers, duplicate controllers, legacy fallbacks, and city-specific copies.
+5. Keep changes on the intended working branch unless explicitly instructed otherwise.
+6. Do not change main unless explicitly requested.
+
+After changing a system:
+1. Update this file in the same change/commit.
+2. Update local README files if their instructions changed.
+3. Update integration/build scripts if generated code or build behavior changed.
+4. Add or adjust CI checks for important architecture invariants.
+5. Run syntax, manifest, and asset checks.
+6. Run the relevant workflow and inspect its conclusion/logs.
+7. Perform in-game/browser tests where possible.
+8. Report exactly what changed, what passed, what failed, and what was not tested.
+
+Never:
+- Claim a file was uploaded or published without verifying the resulting commit.
+- Claim a workflow passed without reading its result.
+- Treat a static check as a real gameplay test.
+- Reintroduce hard-coded vehicle lists into the main HTML.
+- Add a second movement controller beside the authoritative physics system.
+- Make city files responsible for vehicle model catalogues.
+- Delete working systems without checking every caller and dependency.
+
+10. CURRENT BRANCH / STATUS SNAPSHOT
+------------------------------------
+Documented branch: vehicle-glb-assets
+The vehicle integration workflow run inspected on 2027-01-02 completed successfully,
+including its JavaScript/manifest/GLB validation and integration commit.
+
+The main branch was not modified by the vehicle-registry work documented here.
+The Pages deployment status must be checked independently; a previous Pages workflow
+failure was observed during this work, so do not assume the current branch is published.
+
+No claim is made here that:
+- the game was manually tested on Android,
+- every GLB was visually inspected in-game,
+- the vehicle physics replacement has been completed,
+- all legacy vehicle movement paths have been removed,
+- or the current Pages deployment is healthy.
+
+11. DOCUMENT MAINTENANCE
+------------------------
+This file is the central project map.
+Every future system change must update it in the same work session/commit:
+- new module/file: add path, responsibility, dependencies, and call/data flow.
+- removed module/file: remove it from the active map and record migration if needed.
+- changed API: update inputs, outputs, callers, and ownership.
+- changed workflow: update build/test/deploy instructions.
+- completed planned feature: move it to CURRENT and list evidence/tests.
+- failed or partial feature: keep it marked PARTIAL/PLANNED and describe the limitation.
+
+When the project architecture changes, update the "Last documented revision" and
+"Current branch / status snapshot" so a new developer can understand the actual state.
