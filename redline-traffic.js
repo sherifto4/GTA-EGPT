@@ -317,6 +317,7 @@ function create(opt){
   get cars(){return cars},get graph(){return G},
   addLocal(region,n){let k=0,t=0;while(k<n&&t++<n*4){const c=spawn(region);if(c){pose(c,0);k++}}return cars.filter(c=>c.home===region)},
   remove(car){release(car);const i=cars.indexOf(car);if(i>=0)cars.splice(i,1)},
+  setVehiclePart(car,part,open){return vehicleRenderer?vehicleRenderer.setPart(car,part,open):false},
   route,buildGraph}}
 root.RedlineTraffic={create,buildGraph,TYPES,at,offset};
 })(typeof window!=='undefined'?window:globalThis);
