@@ -27,3 +27,21 @@ Edit only its manifest entry:
 - Physics profiles will be attached to each manifest entry (or a dedicated shared profile registry) in the vehicle-physics phase. The current player and AI still have separate non-physical movement controllers; the shared physics engine is not implemented yet. City expansion must not require changing vehicle assets or model loading.
 
 The runtime uses real GLB assets only. No procedural replacement vehicle is provided when a GLB is unavailable; failed assets are logged rather than silently replaced.
+
+## Geometry and physics inspection (2027-01-02)
+
+`physics-profiles.json` now records geometry-derived dimensions, wheelbase, track widths, wheel-radius estimates, and a frontal bounding-rectangle area for each of the nine registered models.
+
+Measurement notes:
+- GLB dimensions are extracted from POSITION accessor geometry and the primary scene node hierarchy, including node transforms.
+- The vehicle forward direction is recorded as +Z based on the named front/rear wheel-node positions.
+- Wheel radii are marked as geometry-derived estimates from visual LOD wheel geometry, not certified tire specifications.
+- Frontal area is width × height of the axis-aligned bounding rectangle. It is an upper bound, not a silhouette-area measurement.
+- The GLB files do not contain verified mass distribution; centre of gravity is explicitly marked unavailable.
+- The fire-engine overall bounds include its ladder/upper equipment in the primary scene, so its bounding-box height and frontal-area upper bound are not body-only measurements.
+
+Run asset and profile checks with:
+
+```sh
+node --experimental-default-type=module --test tests/vehicle-assets.test.js tests/vehicle-physics.test.js
+```
