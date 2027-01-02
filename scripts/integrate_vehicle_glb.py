@@ -215,6 +215,10 @@ replace_once(
 )
 
 # Remove Alexandria's embedded GLB payloads and procedural vehicle geometry.
+# Upgrade the already-patched empty wrappers to the final neutral container name.
+source = source.replace("function vehicle(){const g=new THREE.Group();scene.add(g);return g}", "function makeVehicleContainer(){const g=new THREE.Group();scene.add(g);return g}")
+source = source.replace("function hero(){const g=new THREE.Group();scene.add(g);return g}", "")
+
 def replace_region(start_marker, end_marker, replacement, label):
     global source
     if replacement.strip() and replacement.strip() in source:
