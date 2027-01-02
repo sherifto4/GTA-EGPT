@@ -48,7 +48,8 @@ export function createVehicleManager({THREE, GLTFLoader, scene, maxActive=22}) {
     modelRoot.traverse(o=>{if(wheelRx.test(o.name||'')){const p=new THREE.Vector3();o.getWorldPosition(p);wheels.push({node:o,front:p.z>0})}});
     root.userData.vehicle=true;
     scene.add(root);
-    return {root,wheels,index,spin:0};
+    const mixer=base.animations.length?new THREE.AnimationMixer(root):null;if(mixer)for(const clip of base.animations)mixer.clipAction(clip).play();
+    return {root,wheels,index,spin:0,lastHeading:null,mixer};
   }
   function sync(cars,dt,focusX,focusZ,radius){
     const visible=cars.filter(c=>!c.ext&&!c.dead&&Math.hypot(c.x-focusX,c.z-focusZ)<radius)
@@ -68,8 +69,11 @@ export function createVehicleManager({THREE, GLTFLoader, scene, maxActive=22}) {
       }
       v.root.position.set(c.x,c.dy||c.y||0,c.z);
       v.root.rotation.order='YXZ';v.root.rotation.set(c.rx||0,c.h||0,c.rz||0);
+      let dh=0;if(v.lastHeading!==null){dh=Math.atan2(Math.sin((c.h||0)-v.lastHeading),Math.cos((c.h||0)-v.lastHeading))}v.lastHeading=c.h||0;
+      const steer=dt>0?THREE.MathUtils.clamp(dh/dt*.08,-.45,.45):0;
+      if(v.mixer)v.mixer.update(dt);
       const speed=Math.max(0,Math.min(45,c.v||0));
-      for(const w of v.wheels){w.node.rotation.x-=speed*dt*.7;if(w.front)w.node.rotation.y=THREE.MathUtils.lerp(w.node.rotation.y,0,.25)}
+      for(const w of v.wheels){w.node.rotation.x-=speed*dt*.7;if(w.front)w.node.rotation.y=THREE.MathUtils.lerp(w.node.rotation.y,steer,.25)}
     }
   }
   function dispose(){for(const v of active.values())scene.remove(v.root);for(const v of pool)scene.remove(v.root);active.clear();pool.length=0}
