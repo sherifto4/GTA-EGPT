@@ -44,6 +44,34 @@ Main goals of the current architecture:
     Vehicle loading is connected to the central vehicle manifest by the vehicle integration script.
     Avoid adding new hard-coded vehicle catalogues here.
 
+  redline-city-registry.js
+    Manifest-backed city registry. Loads assets/cities/city-manifest.json,
+    validates unique city IDs, and dispatches road construction to a registered builder.
+
+  cities/egypt/roads.js
+    External Egypt-world traffic road provider. Builds Cairo grid roads, Nile links,
+    desert route segments, and optional Mega City links from the current world context.
+    It is loaded before the main game module and called through redline-city-registry.js.
+    This extracts the shared traffic road builder; it does not yet extract all city geometry.
+
+  assets/cities/city-manifest.json
+    City/region registry metadata. Current entry is egypt-world with Cairo, Nile, desert,
+    Mega City, and Alexandria regions. Status is partial-extraction, not fully modular cities.
+
+  redline-vehicle-physics.js
+    Shared SI-unit dynamic-bicycle vehicle dynamics core. Owns a vehicle state and
+    integrates longitudinal/lateral velocity, yaw rate, world position, wheel rotation,
+    and front steering from control inputs and surface grip. Foundation only: it is
+    not yet wired to player or traffic and does not yet implement full per-wheel
+    suspension/contact forces, engine torque curves, gearbox/differential, or collision impulses.
+
+  assets/vehicles/physics-profiles.json
+    Per-vehicle physical parameters for all currently enabled GLB vehicle IDs.
+    Uses SI units and is checked against vehicle-manifest.json by CI.
+
+  tests/vehicle-physics.test.js
+    Node unit tests for profile coverage, acceleration, braking, steering, and finite state.
+
   redline-vehicle-models.js
     Standalone GLB model loader/instance renderer for traffic.
     Reads assets/vehicles/vehicle-manifest.json, loads models, pools instances,
@@ -86,6 +114,9 @@ Main goals of the current architecture:
 
   .github/
     workflows/
+      architecture-validation.yml
+        Checks the city registry/road module, physics module syntax, physics unit tests,
+        city manifest references, and one-to-one enabled vehicle/profile coverage.
       pages.yml
         Publishes the repository website using GitHub Pages.
       vehicle-glb-integration.yml
@@ -188,16 +219,19 @@ F. Integration/build
    scripts/integrate_vehicle_glb.py and GitHub Actions
    Keep generated HTML integration reproducible and validate changes before commit/deploy.
 
-Current data flow (not yet the final physics architecture):
-   City/world road data assembled in the main HTML
-       -> redline-traffic.js road graph, AI, and kinematic movement
+Current data flow (partial modularization; not yet the final physics architecture):
+   City manifest -> redline-city-registry.js -> cities/egypt/roads.js
+       -> redline-traffic.js road graph, AI, and still-kinematic movement
        -> vehicle state (position, heading, speed, etc.)
        -> redline-vehicle-models.js
        -> visible GLB instance in the Three.js scene
 
    Vehicle manifest
-       -> player/garage GLB loader currently embedded in the main HTML
+       -> player/garage GLB loader still embedded in the main HTML
        -> eligible GLB models
+
+   Vehicle manifest + physics-profiles.json
+       -> redline-vehicle-physics.js (foundation only; not yet connected to gameplay)
 
    Vehicle manifest
        -> redline-vehicle-models.js
@@ -215,15 +249,17 @@ This is a responsibility map. Verify exact runtime call order in the main HTML b
 - A city must not embed or duplicate GLB vehicle files.
 - The vehicle registry is global and independent of any one city.
 - A new vehicle should not require editing city files; its model metadata belongs in the manifest.
-- A new city is NOT yet fully plug-in independent: city road arrays, world creation, and
-  aiRoads() assembly are still authored/integrated in the main HTML. The next city
-  separation phase must introduce a city registry/loader and city-owned data modules so
-  adding a city does not require editing the main HTML.
+- The city registry and Egypt-world traffic road provider are now external files.
+- The current city manifest has one composite egypt-world entry; Cairo/Nile/desert/Mega
+  road assembly still receives runtime world context from the main HTML.
+- City geometry, Alexandria road/world construction, spawn/mission definitions, and some
+  city-specific traffic setup remain in the main HTML. A new independent city is NOT yet
+  plug-in complete and may still require main HTML integration.
 - Keep vehicle IDs and slots stable across city expansions and future game versions.
 - If city-specific vehicle restrictions are needed, use explicit city configuration or roles/tags rather than copying model definitions.
 - Avoid hidden fallback procedural cars. If a GLB fails to load, log the error and expose the missing asset clearly.
 
-6. REALISTIC VEHICLE PHYSICS — PLANNED, NOT YET CONFIRMED
+6. VEHICLE PHYSICS FOUNDATION — ADDED, NOT YET INTEGRATED
 --------------------------------------------------------
 The GLB separation is not the same as realistic driving simulation.
 A code audit of the current branch found multiple active movement paths:
@@ -239,22 +275,22 @@ A code audit of the current branch found multiple active movement paths:
 - Ground: redline-ground.js samples terrain and settles body pose, but does not calculate
   tire forces, engine torque, braking forces, or collision impulses.
 
-Therefore the current branch does NOT yet satisfy the requirement of one movement source.
-Do not describe it as realistic physics or as fully free of legacy movement controllers.
+Therefore the current branch STILL does NOT satisfy the requirement of one movement source.
+The new physics module is a foundation and unit-tested code path, not the active game solver.
+Do not describe the game as realistic physics or as free of legacy movement controllers.
 
-Required migration order (planned; not implemented by this documentation update):
-1. Extract city/world definitions and road data from the main HTML into city modules,
-   with a city manifest/registry and a stable city adapter API.
-2. Extract the player/garage GLB loader from the main HTML and make both player and
-   traffic renderers consume the same vehicle manifest/model service.
-3. Define a city-independent vehicle state/configuration contract and per-vehicle
-   physics profiles in the vehicle manifest or a dedicated physics-profile registry.
-4. Implement and integrate ONE authoritative physics system for player and AI vehicles,
-   then remove tickDrive() movement, traffic step()/pose() movement, old collision
-   movement paths, and all independent wheel/suspension animation controllers.
-5. Make traffic AI submit steering/speed/route intent to the solver; it must not move
-   vehicle transforms or integrate velocity itself.
-6. Add automated architecture checks that fail if legacy movement paths return.
+Migration status:
+1. PARTIAL: city manifest/registry created and shared Egypt-world traffic road assembly
+   extracted to cities/egypt/roads.js. City geometry and all regional data are not yet split.
+2. NOT DONE: player/garage GLB loader remains embedded in the main HTML; traffic uses
+   redline-vehicle-models.js. A common player+traffic model service is still required.
+3. FOUNDATION ADDED: physics-profiles.json contains one SI profile for each enabled GLB;
+   redline-vehicle-physics.js provides a shared dynamic-bicycle core and unit tests.
+4. NOT DONE: the solver is not integrated. tickDrive(), redline-traffic.js step()/pose(),
+   collision handling, and separate wheel/suspension presentation remain active.
+5. NOT DONE: traffic AI still advances its own route distance and world poses.
+6. PARTIAL: architecture-validation.yml validates manifests, module syntax, and physics
+   unit tests, but does not yet reject legacy movement because that migration is pending.
 
 The target future architecture is ONE authoritative physics system for every vehicle:
 - No active Arcade controller alongside it.
@@ -360,6 +396,13 @@ Files inspected on vehicle-glb-assets:
 - scripts/integrate_vehicle_glb.py
 - .github/workflows/vehicle-glb-integration.yml
 - .github/workflows/pages.yml
+- .github/workflows/architecture-validation.yml
+- redline-city-registry.js
+- cities/egypt/roads.js
+- assets/cities/city-manifest.json
+- redline-vehicle-physics.js
+- assets/vehicles/physics-profiles.json
+- tests/vehicle-physics.test.js
 - index.html
 - README.md
 
@@ -369,8 +412,11 @@ Confirmed:
 - The traffic model manager and the main HTML still contain wheel-animation heuristics.
 - Player movement is still performed by tickDrive() in the main HTML.
 - AI traffic movement is still performed by redline-traffic.js step()/pose().
-- City road/world assembly is still integrated in the main HTML; city plug-in modularity
-  is not complete even though the vehicle asset catalogue is independent.
+- The shared Egypt-world traffic road builder is now in cities/egypt/roads.js and is
+  dispatched by redline-city-registry.js. City geometry and some regional road/world
+  construction remain in the main HTML; city plug-in modularity is incomplete.
+- Per-vehicle SI physics profiles and a shared dynamics foundation exist, but gameplay
+  still uses the legacy player and AI movement controllers; the new solver is not wired in.
 - The integration workflow's static checks do not currently prove removal of every
   movement controller; its forbidden-token list is only a partial regression guard.
 
@@ -380,7 +426,8 @@ This audit is a source-code inspection, not a runtime gameplay test.
 ------------------------------------
 Documented branch: vehicle-glb-assets
 The vehicle integration workflow run inspected on 2027-01-02 completed successfully,
-including its JavaScript/manifest/GLB validation and integration commit.
+including its JavaScript/manifest/GLB validation and integration commit. The newer
+architecture-validation workflow has been added; its run result must be checked separately.
 
 The main branch was not modified by the vehicle-registry work documented here.
 The Pages deployment status must be checked independently; a previous Pages workflow
