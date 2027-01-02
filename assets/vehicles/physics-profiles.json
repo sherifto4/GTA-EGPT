@@ -11,17 +11,35 @@
       "maxSteerAngleRad": 0.52,
       "frontCorneringStiffnessNPerRad": 118000,
       "rearCorneringStiffnessNPerRad": 132000,
-      "wheelbaseM": 2.62,
-      "trackWidthM": 1.58,
+      "wheelbaseM": 2.84,
+      "trackWidthM": 1.674,
       "rollingResistance": 0.31,
       "dragCoefficient": 0.31,
-      "wheelRadiusM": 2.18,
-      "frontalAreaM2": 0.29,
+      "wheelRadiusM": 0.175,
+      "frontalAreaM2": 2.8717,
       "tireFriction": 1,
       "suspension": {
         "travelM": 0.18,
         "springNPerM": 38000,
         "damperNsPerM": 4200
+      },
+      "frontTrackWidthM": 1.701,
+      "rearTrackWidthM": 1.647,
+      "geometry": {
+        "dimensionsM": {
+          "width": 2.3036,
+          "height": 1.2466,
+          "length": 4.9418
+        },
+        "forwardAxis": "+Z",
+        "wheelRadiusMethod": "visual LOD2 wheel mesh radial bounds; geometry-derived estimate",
+        "wheelbaseMethod": "front axle center to rear axle center; fire engine uses front axle to rear axle-group midpoint",
+        "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
+        "centerOfGravity": {
+          "status": "unavailable",
+          "reason": "GLB does not encode verified mass distribution"
+        },
+        "measurementStatus": "geometry-derived; frontal area is an upper bound"
       }
     },
     {
@@ -32,17 +50,35 @@
       "maxSteerAngleRad": 0.49,
       "frontCorneringStiffnessNPerRad": 126000,
       "rearCorneringStiffnessNPerRad": 140000,
-      "wheelbaseM": 2.72,
-      "trackWidthM": 1.62,
+      "wheelbaseM": 2.64,
+      "trackWidthM": 1.629,
       "rollingResistance": 0.3,
       "dragCoefficient": 0.31,
-      "wheelRadiusM": 2.22,
-      "frontalAreaM2": 0.3,
+      "wheelRadiusM": 0.175,
+      "frontalAreaM2": 2.4497,
       "tireFriction": 1,
       "suspension": {
         "travelM": 0.18,
         "springNPerM": 38000,
         "damperNsPerM": 4200
+      },
+      "frontTrackWidthM": 1.631,
+      "rearTrackWidthM": 1.627,
+      "geometry": {
+        "dimensionsM": {
+          "width": 2.2163,
+          "height": 1.1053,
+          "length": 5.2286
+        },
+        "forwardAxis": "+Z",
+        "wheelRadiusMethod": "visual LOD2 wheel mesh radial bounds; geometry-derived estimate",
+        "wheelbaseMethod": "front axle center to rear axle center; fire engine uses front axle to rear axle-group midpoint",
+        "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
+        "centerOfGravity": {
+          "status": "unavailable",
+          "reason": "GLB does not encode verified mass distribution"
+        },
+        "measurementStatus": "geometry-derived; frontal area is an upper bound"
       }
     },
     {
@@ -53,17 +89,35 @@
       "maxSteerAngleRad": 0.58,
       "frontCorneringStiffnessNPerRad": 145000,
       "rearCorneringStiffnessNPerRad": 152000,
-      "wheelbaseM": 2.55,
-      "trackWidthM": 1.6,
+      "wheelbaseM": 2.64,
+      "trackWidthM": 1.724,
       "rollingResistance": 0.32,
       "dragCoefficient": 0.31,
-      "wheelRadiusM": 2.08,
-      "frontalAreaM2": 0.3,
+      "wheelRadiusM": 0.175,
+      "frontalAreaM2": 2.7435,
       "tireFriction": 1,
       "suspension": {
         "travelM": 0.18,
         "springNPerM": 38000,
         "damperNsPerM": 4200
+      },
+      "frontTrackWidthM": 1.741,
+      "rearTrackWidthM": 1.707,
+      "geometry": {
+        "dimensionsM": {
+          "width": 2.1427,
+          "height": 1.2804,
+          "length": 4.7555
+        },
+        "forwardAxis": "+Z",
+        "wheelRadiusMethod": "visual LOD2 wheel mesh radial bounds; geometry-derived estimate",
+        "wheelbaseMethod": "front axle center to rear axle center; fire engine uses front axle to rear axle-group midpoint",
+        "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
+        "centerOfGravity": {
+          "status": "unavailable",
+          "reason": "GLB does not encode verified mass distribution"
+        },
+        "measurementStatus": "geometry-derived; frontal area is an upper bound"
       }
     },
     {
@@ -74,17 +128,35 @@
       "maxSteerAngleRad": 0.56,
       "frontCorneringStiffnessNPerRad": 138000,
       "rearCorneringStiffnessNPerRad": 148000,
-      "wheelbaseM": 2.58,
-      "trackWidthM": 1.6,
+      "wheelbaseM": 2.64,
+      "trackWidthM": 1.649,
       "rollingResistance": 0.31,
       "dragCoefficient": 0.31,
-      "wheelRadiusM": 2.12,
-      "frontalAreaM2": 0.3,
+      "wheelRadiusM": 0.175,
+      "frontalAreaM2": 2.5972,
       "tireFriction": 1,
       "suspension": {
         "travelM": 0.18,
         "springNPerM": 38000,
         "damperNsPerM": 4200
+      },
+      "frontTrackWidthM": 1.631,
+      "rearTrackWidthM": 1.667,
+      "geometry": {
+        "dimensionsM": {
+          "width": 2.2903,
+          "height": 1.134,
+          "length": 4.3326
+        },
+        "forwardAxis": "+Z",
+        "wheelRadiusMethod": "visual LOD2 wheel mesh radial bounds; geometry-derived estimate",
+        "wheelbaseMethod": "front axle center to rear axle center; fire engine uses front axle to rear axle-group midpoint",
+        "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
+        "centerOfGravity": {
+          "status": "unavailable",
+          "reason": "GLB does not encode verified mass distribution"
+        },
+        "measurementStatus": "geometry-derived; frontal area is an upper bound"
       }
     },
     {
@@ -95,17 +167,35 @@
       "maxSteerAngleRad": 0.5,
       "frontCorneringStiffnessNPerRad": 120000,
       "rearCorneringStiffnessNPerRad": 132000,
-      "wheelbaseM": 2.68,
-      "trackWidthM": 1.59,
+      "wheelbaseM": 2.74,
+      "trackWidthM": 1.694,
       "rollingResistance": 0.3,
       "dragCoefficient": 0.31,
-      "wheelRadiusM": 2.16,
-      "frontalAreaM2": 0.3,
+      "wheelRadiusM": 0.175,
+      "frontalAreaM2": 2.7947,
       "tireFriction": 1,
       "suspension": {
         "travelM": 0.18,
         "springNPerM": 38000,
         "damperNsPerM": 4200
+      },
+      "frontTrackWidthM": 1.661,
+      "rearTrackWidthM": 1.727,
+      "geometry": {
+        "dimensionsM": {
+          "width": 2.2525,
+          "height": 1.2407,
+          "length": 4.5611
+        },
+        "forwardAxis": "+Z",
+        "wheelRadiusMethod": "visual LOD2 wheel mesh radial bounds; geometry-derived estimate",
+        "wheelbaseMethod": "front axle center to rear axle center; fire engine uses front axle to rear axle-group midpoint",
+        "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
+        "centerOfGravity": {
+          "status": "unavailable",
+          "reason": "GLB does not encode verified mass distribution"
+        },
+        "measurementStatus": "geometry-derived; frontal area is an upper bound"
       }
     },
     {
@@ -116,17 +206,35 @@
       "maxSteerAngleRad": 0.48,
       "frontCorneringStiffnessNPerRad": 104000,
       "rearCorneringStiffnessNPerRad": 118000,
-      "wheelbaseM": 2.65,
-      "trackWidthM": 1.57,
+      "wheelbaseM": 2.86,
+      "trackWidthM": 1.6,
       "rollingResistance": 0.32,
       "dragCoefficient": 0.31,
-      "wheelRadiusM": 2.08,
-      "frontalAreaM2": 0.31,
+      "wheelRadiusM": 0.175,
+      "frontalAreaM2": 3.4108,
       "tireFriction": 1,
       "suspension": {
         "travelM": 0.18,
         "springNPerM": 38000,
         "damperNsPerM": 4200
+      },
+      "frontTrackWidthM": 1.6,
+      "rearTrackWidthM": 1.6,
+      "geometry": {
+        "dimensionsM": {
+          "width": 2.1052,
+          "height": 1.6202,
+          "length": 4.8109
+        },
+        "forwardAxis": "+Z",
+        "wheelRadiusMethod": "visual LOD2 wheel mesh radial bounds; geometry-derived estimate",
+        "wheelbaseMethod": "front axle center to rear axle center; fire engine uses front axle to rear axle-group midpoint",
+        "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
+        "centerOfGravity": {
+          "status": "unavailable",
+          "reason": "GLB does not encode verified mass distribution"
+        },
+        "measurementStatus": "geometry-derived; frontal area is an upper bound"
       }
     },
     {
@@ -137,17 +245,35 @@
       "maxSteerAngleRad": 0.34,
       "frontCorneringStiffnessNPerRad": 260000,
       "rearCorneringStiffnessNPerRad": 300000,
-      "wheelbaseM": 5.15,
-      "trackWidthM": 2.08,
+      "wheelbaseM": 5.82,
+      "trackWidthM": 2.03,
       "rollingResistance": 0.72,
       "dragCoefficient": 0.31,
-      "wheelRadiusM": 2.5,
-      "frontalAreaM2": 0.47,
+      "wheelRadiusM": 0.309,
+      "frontalAreaM2": 9.5426,
       "tireFriction": 1,
       "suspension": {
         "travelM": 0.18,
         "springNPerM": 38000,
         "damperNsPerM": 4200
+      },
+      "frontTrackWidthM": 2,
+      "rearTrackWidthM": 2.06,
+      "geometry": {
+        "dimensionsM": {
+          "width": 3.04,
+          "height": 3.139,
+          "length": 9.5199
+        },
+        "forwardAxis": "+Z",
+        "wheelRadiusMethod": "visual LOD2 wheel mesh radial bounds; geometry-derived estimate",
+        "wheelbaseMethod": "front axle center to rear axle center; fire engine uses front axle to rear axle-group midpoint",
+        "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
+        "centerOfGravity": {
+          "status": "unavailable",
+          "reason": "GLB does not encode verified mass distribution"
+        },
+        "measurementStatus": "geometry-derived; frontal area is an upper bound"
       }
     },
     {
@@ -158,17 +284,35 @@
       "maxSteerAngleRad": 0.36,
       "frontCorneringStiffnessNPerRad": 245000,
       "rearCorneringStiffnessNPerRad": 280000,
-      "wheelbaseM": 4.35,
-      "trackWidthM": 2.02,
+      "wheelbaseM": 6.725,
+      "trackWidthM": 2.19,
       "rollingResistance": 0.68,
       "dragCoefficient": 0.31,
-      "wheelRadiusM": 2.42,
-      "frontalAreaM2": 0.45,
+      "wheelRadiusM": 0.309,
+      "frontalAreaM2": 14.7495,
       "tireFriction": 1,
       "suspension": {
         "travelM": 0.18,
         "springNPerM": 38000,
         "damperNsPerM": 4200
+      },
+      "frontTrackWidthM": 2.19,
+      "rearTrackWidthM": 2.19,
+      "geometry": {
+        "dimensionsM": {
+          "width": 3.12,
+          "height": 4.7274,
+          "length": 12.0709
+        },
+        "forwardAxis": "+Z",
+        "wheelRadiusMethod": "visual LOD2 wheel mesh radial bounds; geometry-derived estimate",
+        "wheelbaseMethod": "front axle center to rear axle center; fire engine uses front axle to rear axle-group midpoint",
+        "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
+        "centerOfGravity": {
+          "status": "unavailable",
+          "reason": "GLB does not encode verified mass distribution"
+        },
+        "measurementStatus": "geometry-derived; frontal area is an upper bound"
       }
     },
     {
@@ -179,17 +323,35 @@
       "maxSteerAngleRad": 0.54,
       "frontCorneringStiffnessNPerRad": 132000,
       "rearCorneringStiffnessNPerRad": 142000,
-      "wheelbaseM": 2.68,
+      "wheelbaseM": 2.98,
       "trackWidthM": 1.6,
       "rollingResistance": 0.3,
       "dragCoefficient": 0.31,
-      "wheelRadiusM": 2.15,
-      "frontalAreaM2": 0.3,
+      "wheelRadiusM": 0.175,
+      "frontalAreaM2": 4.0844,
       "tireFriction": 1,
       "suspension": {
         "travelM": 0.18,
         "springNPerM": 38000,
         "damperNsPerM": 4200
+      },
+      "frontTrackWidthM": 1.6,
+      "rearTrackWidthM": 1.6,
+      "geometry": {
+        "dimensionsM": {
+          "width": 2.1652,
+          "height": 1.8864,
+          "length": 5.0456
+        },
+        "forwardAxis": "+Z",
+        "wheelRadiusMethod": "visual LOD2 wheel mesh radial bounds; geometry-derived estimate",
+        "wheelbaseMethod": "front axle center to rear axle center; fire engine uses front axle to rear axle-group midpoint",
+        "frontalAreaMethod": "width × height axis-aligned bounding rectangle; upper bound, not measured silhouette",
+        "centerOfGravity": {
+          "status": "unavailable",
+          "reason": "GLB does not encode verified mass distribution"
+        },
+        "measurementStatus": "geometry-derived; frontal area is an upper bound"
       }
     }
   ]
