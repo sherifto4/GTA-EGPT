@@ -42,9 +42,10 @@ export function createVehicleManager({THREE, GLTFLoader, scene, maxActive=22}) {
   }
   function make(index){
     const base=loaded.get(index);if(!base)return null;
-    const root=base.root.clone(true);
+    const modelRoot=base.root.clone(true);
+    const root=new THREE.Group();root.add(modelRoot);
     const wheels=[];
-    root.traverse(o=>{if(wheelRx.test(o.name||'')){const p=new THREE.Vector3();o.getWorldPosition(p);wheels.push({node:o,front:p.z>0})}});
+    modelRoot.traverse(o=>{if(wheelRx.test(o.name||'')){const p=new THREE.Vector3();o.getWorldPosition(p);wheels.push({node:o,front:p.z>0})}});
     root.userData.vehicle=true;
     scene.add(root);
     return {root,wheels,index,spin:0};
