@@ -44,7 +44,7 @@ jobs:
               for i, (attrs, code) in enumerate(blocks):
                   if not code.strip() or "importmap" in attrs.lower():
                       continue
-                  suffix = ".mjs" if "type=\\"module\\"" in attrs.lower() or "type='module'" in attrs.lower() else ".js"
+                  suffix = ".mjs" if 'module' in attrs.lower() else ".js"
                   path = Path(folder) / f"inline-{i}{suffix}"
                   path.write_text(code, encoding="utf-8")
                   subprocess.run(["node", "--check", str(path)], check=True)
