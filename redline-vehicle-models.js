@@ -34,7 +34,7 @@ export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22}) {
     root.traverse(o=>{
       if(!o.isObject3D||o===root)return;
       const kind=classify(o);
-      if(kind){const p=new THREE.Vector3();o.getWorldPosition(p);parts[kind].push({node:o,base:o.rotation.clone(),position:p,side:p.x<0?-1:1});}
+      if(kind){const p=new THREE.Vector3();o.getWorldPosition(p);parts[kind].push({node:o,base:o.rotation.clone(),positionBase:o.position.clone(),position:p,side:p.x<0?-1:1});}
       else if(o.userData&&o.userData.vehicleMovable===true)parts.extra.push({node:o,base:o.rotation.clone(),position:o.getWorldPosition(new THREE.Vector3())});
     });
     const wheelZ=parts.wheel.map(p=>p.position.z).sort((a,b)=>a-b);
@@ -67,13 +67,13 @@ export function createVehicleManager({THREE,GLTFLoader,scene,maxActive=22}) {
     return {root,modelRoot,index,parts:found.parts,report:found.report,spin:0,lastHeading:null,mixer:null};
   }
   function setClosed(v) {
-    for(const p of [...v.parts.door,...v.parts.hood,...v.parts.trunk,...v.parts.window])p.node.rotation.copy(p.base);
+    for(const p of [...v.parts.door,...v.parts.hood,...v.parts.trunk,...v.parts.window]){p.node.rotation.copy(p.base);p.node.position.copy(p.positionBase);}
   }
   function setPart(car,part,open) {
     const v=active.get(car)||playerVehicles.get(car);if(!v)return false;
     const key=({doors:'door',door:'door',hood:'hood',trunk:'trunk',windows:'window',window:'window',steering:'steering',extra:'extra'})[part];
     const list=key&&v.parts[key];if(!list||!list.length)return false;
-    for(const p of list){p.node.rotation.copy(p.base);if(!open)continue;
+    for(const p of list){p.node.rotation.copy(p.base);p.node.position.copy(p.positionBase);if(!open)continue;
       if(key==='door')p.node.rotation.y+=.85*p.side;
       else if(key==='hood')p.node.rotation.x+=.55;
       else if(key==='trunk')p.node.rotation.x-=.55;
