@@ -95,15 +95,15 @@ new_loader = r'''async function loadCairoCars(){
     const root=new THREE.Group();root.add(model);root.scale.setScalar(LENGTHS[i]/Math.max(size.x,size.z));
     decorateVehicle(root);models.push(root);
   }
-  // The player garage contains all nine independently selectable real GLB models.
-  myCar.clear();myCar.add(models[0].clone());decorateVehicle(myCar);
-  carList=[myCar];
-  for(let i=1;i<models.length;i++){const group=cloneVehicle(models[i]);group.visible=false;scene.add(group);carList.push(group)}
-  // Traffic vehicles use the same nine assets, without sharing the player's instance.
+  // One active player root; the nine source models are shared as immutable templates.
+  myCar.clear();myCar.add(models[0].clone(true));decorateVehicle(myCar);
+  carList=[myCar];carI=0;car.kind=car.kind??0;
+  // Traffic gets independent instances, while the player garage swaps only its own root.
   FLEET=[...cars,...ringCars].map((c,i)=>{const m=cloneVehicle(models[i%models.length]);scene.add(m);return{c,m,k:i%models.length}});
   FLEET.models=models;FLEET.decorate=decorateVehicle;
   if(carMesh){scene.remove(carMesh);carMesh.geometry.dispose();carMesh=null}
-  console.info('[REDLINE] Loaded all '+models.length+' player GLB vehicles');
+  refreshPlayerCarButton();syncPartButtons();
+  console.info('[REDLINE] Loaded all '+models.length+' independently drivable GLB vehicles');
 }
 '''
 source = source[:start] + new_loader + source[end:]
@@ -112,6 +112,26 @@ replace_once(
 "const m=FLEET.models[f.k].clone();m.traverse(o=>{if(o.isMesh)o.castShadow=true});myCar.add(m);",
 "const m=FLEET.models[f.k].clone();m.traverse(o=>{if(o.isMesh)o.castShadow=true});myCar.add(m);FLEET.decorate(myCar);",
 "player model swap"
+)
+replace_once(
+"scene.remove(f.m);for(const l of[FLEET,PARKED]){const i=l.indexOf(f);if(i>=0)l.splice(i,1)}",
+"if(f.ai&&AI){AI.remove(f.ai);f.ai.owner=null;f.ai.gone=true;}scene.remove(f.m);for(const l of[FLEET,PARKED]){const i=l.indexOf(f);if(i>=0)l.splice(i,1)}",
+"remove AI ghost when player enters a traffic vehicle"
+)
+replace_once(
+"const G_SPEC=[{wb:2.7,tr:1.75},{wb:2.7,tr:1.75},{wb:3.3,tr:1.9},{wb:1.9,tr:1.36},{wb:4.6,tr:2.1},{wb:6,tr:2.24}];  /* car taxi micro tuk truck bus */",
+"const G_SPEC=[{wb:2.7,tr:1.75},{wb:2.7,tr:1.75},{wb:3.3,tr:1.9},{wb:1.9,tr:1.36},{wb:4.6,tr:2.1},{wb:6,tr:2.24}];  /* car taxi micro tuk truck bus */\\nconst PLAYER_G_SPEC=[G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[0],G_SPEC[1],G_SPEC[5],G_SPEC[4],G_SPEC[0]];",
+"vehicle-specific player ground profiles"
+)
+replace_once(
+"const pose=GR.solve(player.x,player.z,player.h,G_SPEC[0],ref,up,floor);",
+"const pose=GR.solve(player.x,player.z,player.h,PLAYER_G_SPEC[car.kind]||G_SPEC[0],ref,up,floor);",
+"player ground profile"
+)
+replace_once(
+"const q=GR.solve(m.position.x,m.position.z,m.rotation.y,G_SPEC[0],m.position.y,1.2);",
+"const q=GR.solve(m.position.x,m.position.z,m.rotation.y,PLAYER_G_SPEC[p.k]||G_SPEC[0],m.position.y,1.2);",
+"parked vehicle ground profile"
 )
 replace_once(
 "for(const w of k.userData.wheels||[])w.rotation.x+=player.speed*dt/.46;",
@@ -127,7 +147,7 @@ replace_once(
 replace_once(
 "button('غيّر العربية',()=>{ensureAlex();carList[carI].visible=false;carI=(carI+1)%carList.length;carList[carI].visible=true});",
 "button('غيّر العربية',()=>{const count=Math.min(9,carList.length);carList[carI].visible=false;carI=(carI+1)%count;car.kind=carI;carList[carI].visible=true});",
-"nine-car garage selector"
+"const PLAYER_CAR_NAMES=['Champagne Grand Coupe','Silver Long Tail','Orange Track Special','Slate Shark Supercar','Steel Blue Fastback','City Taxi','School Bus','Fire Engine','Police Pursuit Saloon'];\nlet playerGarageButton=null;\nfunction refreshPlayerCarButton(){if(playerGarageButton)playerGarageButton.textContent='السيارة: '+(PLAYER_CAR_NAMES[car.kind??0]||'تحميل السيارات')+' · تغيير'}\nfunction selectPlayerCar(index){if(!FLEET?.models?.[index])return false;carList[carI].visible=false;myCar.clear();myCar.add(FLEET.models[index].clone(true));FLEET.decorate(myCar);carList=[myCar];carI=0;car.kind=index;myCar.visible=true;refreshPlayerCarButton();syncPartButtons();return true}\nplayerGarageButton=button('تحميل السيارات...',()=>selectPlayerCar(((car.kind??0)+1)%PLAYER_CAR_NAMES.length));"
 )
 replace_once(
 "f.m.rotation.set(c.rx,c.h,c.rz);",
