@@ -40,12 +40,12 @@ export function createWheelRig(THREE,root,entry={}){
   const vehicleX=new THREE.Vector3(1,0,0).applyQuaternion(rootQ);
   const axisSign=Math.sign(axis.dot(vehicleX))||1;
   let pivot,baseY;
-  const baseQuaternion=node.quaternion.clone(),baseScale=node.scale.clone();
+  const baseQuaternion=node.quaternion.clone();
   if(node.userData.redlineWheelSpinNode&&parent.userData.wheelPivot){pivot=parent;baseY=pivot.position.y}
   else{const localPosition=node.position.clone();pivot=new THREE.Group();pivot.name=(node.name||'wheel')+'__REDLINE_PIVOT';pivot.position.copy(localPosition);pivot.userData.wheelPivot=true;parent.remove(node);node.position.set(0,0,0);parent.add(pivot);pivot.add(node);node.userData.redlineWheelSpinNode=true;baseY=pivot.position.y}
   const role=item.role==='front'||item.role==='rear'?item.role:(item.world.z>=middle?'front':'rear');
   const side=item.world.x>=centerX?1:-1,travelIndex=role==='front'?(side>0?0:1):(side>0?2:3);
-  wheels.push({node,pivot,baseQuaternion,baseScale,baseY,radius,axisSign,front:role==='front',side,travelIndex,spin:0,suspension:0});
+  wheels.push({node,pivot,baseQuaternion,spinQuaternion:new THREE.Quaternion(),spinAxis:new THREE.Vector3(1,0,0),baseY,radius,axisSign,front:role==='front',side,travelIndex,spin:0,suspension:0});
  }
  const className=entry.class||'car';
  return{wheels,steer:0,steerLimit:STEER_LIMITS[className]||.48,entry,forwardAxis:'+Z'};
@@ -58,9 +58,8 @@ export function updateWheelRig(rig,{speed=0,steer=0,dt=0,wheelTravel=null}={}){
  for(let i=0;i<rig.wheels.length;i++){
   const w=rig.wheels[i];
   w.spin+=wheelSpinDelta(Number(speed)||0,h,w.radius,w.axisSign);
-  w.node.quaternion.copy(w.baseQuaternion);
-  const spinQ=new w.node.quaternion.constructor().setFromAxisAngle(new w.node.position.constructor(1,0,0),w.spin);
-  w.node.quaternion.multiply(spinQ);
+  w.spinQuaternion.setFromAxisAngle(w.spinAxis,w.spin);
+  w.node.quaternion.copy(w.baseQuaternion).multiply(w.spinQuaternion);
   w.pivot.rotation.y=w.front?rig.steer:0;
   const desired=travel?clamp(Number(travel[w.travelIndex])||0,-.08,.08):0;
   w.suspension+=(desired-w.suspension)*(1-Math.exp(-18*h));
