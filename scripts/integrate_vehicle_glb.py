@@ -310,8 +310,8 @@ replace_region(
 
 source = source.replace("const m=vehicle(type,color);", "const m=makeVehicleContainer();")
 source = source.replace("const me={m:hero(),s:-60,off:6,v:0};", "const me={m:makeVehicleContainer(),s:-60,off:6,v:0};")
-source = source.replace("// your two GLB cars, embedded\\n", "")
-source = source.replace("// hero sedan (original design)\\n", "")
+source = source.replace("// your two GLB cars, embedded\n", "")
+source = source.replace("// hero sedan (original design)\n", "")
 
 path.write_text(source, encoding="utf-8")
 print("Integrated nine GLB player vehicles and traffic fleet.")
