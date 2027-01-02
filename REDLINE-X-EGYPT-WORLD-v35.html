@@ -1593,7 +1593,7 @@ async function loadCars(){
   if(!entries.length)throw new Error('No enabled Alexandria/player GLB vehicles in vehicle-manifest.json');
   const templates=new Map();
   function decorate(group){
-    const wheels=[],doors=[],hoods=[],trunks=[];
+    const doors=[],hoods=[],trunks=[];
     group.updateMatrixWorld(true);
     const entry=group.userData.vehicleEntry||group.children.find(o=>o.userData?.vehicleEntry)?.userData.vehicleEntry||{};
     const wheelRig=createWheelRig(THREE,group,entry);
@@ -3318,7 +3318,7 @@ async function loadCairoCars(){
   const models=[];
   const wheelRE=/wheel|tyre|tire|rim/i,doorRE=/door/i,hoodRE=/hood|bonnet/i,trunkRE=/trunk|boot/i;
   function decorateVehicle(group){
-    const wheels=[],doors=[],hoods=[],trunks=[];
+    const doors=[],hoods=[],trunks=[];
     group.updateMatrixWorld(true);
     const entry=group.userData.vehicleEntry||group.children.find(o=>o.userData?.vehicleEntry)?.userData.vehicleEntry||{};
     const wheelRig=createWheelRig(THREE,group,entry);
