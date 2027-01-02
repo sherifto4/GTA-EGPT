@@ -47,3 +47,21 @@ node --experimental-default-type=module --test tests/vehicle-assets.test.js test
 ```
 
 See [VEHICLE_GEOMETRY_REPORT.md](VEHICLE_GEOMETRY_REPORT.md) for the full per-vehicle geometry/physics table and verification ledger.
+
+## Shared wheel rotation, steering and visual suspension
+
+`redline-wheel-system.js` is the shared GLB wheel-rig module used by the player garage, Cairo traffic fleet, Alexandria GLB traffic, and the standalone traffic model manager.
+
+- Only primary visual wheel nodes are registered. `_LOD1`, `_LOD2`, `COL_`/collision nodes, and the steering-wheel mesh are excluded so overlapping LOD/collision geometry is not animated as extra tyres.
+- The inspected models use local X as the wheel axle/spin axis; the right-side wheel nodes are reversed around Y in the GLB hierarchy. The rig records that orientation and applies opposite local spin signs so both sides roll in the same world direction.
+- The front axle is identified from explicit `Front`/`FL`/`FR` naming where available; multi-axle emergency vehicles use the forward-most axle for steering. Rear axles remain straight.
+- The wheel pivot is placed at the named wheel node's transform origin. Radius is estimated from the scaled world-space wheel bounds in the running GLB instance. These runtime-derived values still need visual confirmation against each model's tyre centre and tread.
+- Spin uses signed travelled distance divided by each wheel's own radius. It consumes the vehicle's signed speed and `dt`; reverse reverses rotation, and zero speed produces no angular advance. No independent wheel animation timer is used.
+- Steering uses the actual player steering input or the AI turn intent and is exponentially smoothed. Limits are selected by vehicle class.
+- The player's four ground probes and AI traffic ground probes feed their suspension travel into the rig. Multi-axle models map additional rear wheels to the corresponding rear probe. Suspension travel is clamped and smoothed for visual stability.
+- These are visual wheel and suspension updates. They do not add per-wheel tyre-force simulation or prove that every wheel stays in contact on every road surface.
+
+Tests:
+`node --experimental-default-type=module --test tests/*.test.js`
+
+Automated checks validate GLB wheel-node inventory, signed spin math, reverse direction, frame subdivision invariance, and renderer integration. They do not replace visual browser/Android testing.
