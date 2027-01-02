@@ -3394,12 +3394,11 @@ async function loadCairoCars(){
   const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
   const loader=new GLTFLoader();
   const BASE='https://raw.githubusercontent.com/sherifto4/GTA-EGPT/vehicle-glb-assets/assets/vehicles/';
-  const FILES=[
-    'champagne-grand-coupe.glb','silver-long-tail.glb','orange-track-special.glb',
-    'slate-shark-supercar.glb','steel-blue-fastback.glb','city-taxi.glb',
-    'school-bus.glb','fire-engine.glb','police-pursuit-saloon.glb'
-  ];
-  const LENGTHS=[4.5,5,5.2,4.8,4.7,4.5,9.5,7.4,4.6];
+  const manifestUrl=new URL('./assets/vehicles/vehicle-manifest.json',import.meta.url).href;
+  const response=await fetch(manifestUrl);
+  if(!response.ok)throw new Error('Vehicle manifest HTTP '+response.status);
+  const registry=await response.json();
+  const entries=(registry.vehicles||[]).filter(v=>v&&v.enabled!==false&&v.file&&v.roles?.includes('player')).sort((a,b)=>a.slot-b.slot);
   const models=[];
   const wheelRE=/wheel|tyre|tire|rim/i,doorRE=/door/i,hoodRE=/hood|bonnet/i,trunkRE=/trunk|boot/i;
   function decorateVehicle(group){
@@ -3423,31 +3422,35 @@ async function loadCairoCars(){
     return group;
   }
   function cloneVehicle(model){const group=new THREE.Group();group.add(model.clone(true));return decorateVehicle(group)}
-  for(let i=0;i<FILES.length;i++){
-    const gltf=await loader.loadAsync(BASE+FILES[i]),model=gltf.scene||gltf.scenes?.[0];
-    if(!model)throw new Error('GLB scene missing: '+FILES[i]);
-    await fixTextures({scene:model,parser:gltf.parser}).catch(e=>console.warn('[REDLINE] Texture repair skipped:',FILES[i],e));
+  for(const entry of entries){
+    const i=entry.slot,file=entry.file;
+    const gltf=await loader.loadAsync(new URL(file,manifestUrl).href),model=gltf.scene||gltf.scenes?.[0];
+    if(!model)throw new Error('GLB scene missing: '+file);
+    await fixTextures({scene:model,parser:gltf.parser}).catch(e=>console.warn('[REDLINE] Texture repair skipped:',file,e));
     model.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(carPaint):carPaint(o.material);o.castShadow=true;o.receiveShadow=true}});
     model.updateMatrixWorld(true);
     const initial=new THREE.Box3().setFromObject(model),size=initial.getSize(new THREE.Vector3());
-    if(!Number.isFinite(size.x+size.y+size.z)||Math.max(size.x,size.z)<.01)throw new Error('Invalid GLB bounds: '+FILES[i]);
+    if(!Number.isFinite(size.x+size.y+size.z)||Math.max(size.x,size.z)<.01)throw new Error('Invalid GLB bounds: '+file);
     if(size.x>size.z)model.rotation.y=Math.PI/2;
     model.updateMatrixWorld(true);
     const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());
     model.position.set(-center.x,-bounds.min.y,-center.z);
-    const root=new THREE.Group();root.add(model);root.scale.setScalar(LENGTHS[i]/Math.max(size.x,size.z));
-    decorateVehicle(root);models.push(root);
+    const root=new THREE.Group();root.add(model);root.scale.setScalar(entry.targetLength/Math.max(size.x,size.z));
+    decorateVehicle(root);models[i]=root;
   }
   // One active player root; the nine source models are shared as immutable templates.
-  myCar.clear();myCar.add(models[0].clone(true));decorateVehicle(myCar);
-  carList=[myCar];carI=0;car.kind=car.kind??0;
-  // Traffic gets independent instances, while the player garage swaps only its own root.
-  FLEET=[...cars,...ringCars].map((c,i)=>{const m=cloneVehicle(models[i%models.length]);scene.add(m);return{c,m,k:i%models.length}});
+  const first=entries[0];
+  myCar.clear();myCar.add(models[first.slot].clone(true));decorateVehicle(myCar);
+  carList=[myCar];carI=0;car.kind=first.slot;
+  // Traffic gets independent instances selected only from enabled registry entries.
+  FLEET=[...cars,...ringCars].map((c,i)=>{const entry=entries[i%entries.length],m=cloneVehicle(models[entry.slot]);scene.add(m);return{c,m,k:entry.slot}});
   FLEET.models=models;FLEET.decorate=decorateVehicle;
   if(carMesh){scene.remove(carMesh);carMesh.geometry.dispose();carMesh=null}
   refreshPlayerCarButton();syncPartButtons();
+  window.REDLINE_APPLY_ALEX=city=>{for(let i=0;i<city.traffic.length;i++){const entry=entries[(i+5)%entries.length],t=city.traffic[i],m=t.m;m.clear();m.add(models[entry.slot].clone(true));decorateVehicle(m)}};
+  if(ALEX)window.REDLINE_APPLY_ALEX(ALEX);
   window.REDLINE_APPLY_ALEX=city=>{for(let i=0;i<city.traffic.length;i++){const t=city.traffic[i],m=t.m;m.clear();m.add(models[(i+5)%models.length].clone(true));decorateVehicle(m)}};if(ALEX)window.REDLINE_APPLY_ALEX(ALEX);
-  console.info('[REDLINE] Loaded all '+models.length+' independently drivable GLB vehicles');
+  console.info('[REDLINE] Loaded '+entries.length+' enabled GLB vehicles from vehicle-manifest.json');
 }
 function placeFleet(){
   for(const p of PAINTS)p.envMapIntensity=night?.35:1.4;
