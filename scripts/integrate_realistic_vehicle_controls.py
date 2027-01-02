@@ -87,7 +87,7 @@ once(
 )
 once(
     "if(f.ai&&AI){AI.remove(f.ai);f.ai.owner=null;f.ai.gone=true;}scene.remove(f.m);",
-    "if(f.ai&&AI){AI.remove(f.ai);f.ai.owner=null;f.ai.gone=true;}if(f.managed&&f.ai)vehicleManager.remove(f.ai);scene.remove(f.m);",
+    "if(f.ai&&AI){AI.remove(f.ai);f.ai.owner=null;f.ai.gone=true;}if(f.managed&&f.ai)vehicleManager.remove(f.ai);else scene.remove(f.m);",
     "remove entered AI GLB from renderer",
 )
 
