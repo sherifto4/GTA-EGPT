@@ -1,11 +1,21 @@
 # Vehicle GLB assets
 
-Place the original vehicle model files in this directory using the exact filenames listed in `vehicle-manifest.json`.
+The nine original binary GLB vehicle models are stored in this directory and loaded by `redline-vehicles.js`.
 
-- Keep each vehicle as a binary `.glb` file.
-- Do not replace models with procedural geometry.
-- The game integration must load these files through Three.js GLTFLoader.
-- Wheel steering, wheel rotation, doors, hood and trunk can only be enabled when the corresponding nodes exist in the model; inspect each GLB hierarchy before assigning node names.
-- Keep model loading asynchronous and reuse cached GLTF scenes. Use lower-detail settings or reduced traffic counts on low-memory phones.
+## Runtime integration
 
-The files are listed here as required asset slots. The binary model files themselves are not included in this commit.
+- `redline-traffic.js` runs the traffic simulation and delegates vehicle rendering to `redline-vehicles.js`.
+- Models are loaded lazily from this directory through Three.js GLTFLoader.
+- The traffic renderer does not create procedural replacement cars. If a GLB fails to load, that vehicle is not drawn and a console warning is emitted.
+- The renderer limits visible GLB instances to 30 by default for mobile performance. The traffic simulation can continue to manage more vehicles than are drawn.
+- Wheels are animated when the GLB contains nodes with wheel/tire/rim names. Steering is applied to named front wheel nodes when detected.
+- Door, hood and trunk controls are exposed through the traffic API as `setVehiclePart(car, part, open)`; they work only when matching named nodes exist in the GLB.
+
+## Adding another vehicle
+
+1. Add the binary `.glb` file here.
+2. Add its filename and ID to `vehicle-manifest.json`.
+3. Add the ID to the appropriate selection group in `redline-vehicles.js`.
+4. Check the model's forward axis and node names before tuning steering or moving-part animation.
+
+Keep the original GLB files. Do not replace them with procedural geometry.
