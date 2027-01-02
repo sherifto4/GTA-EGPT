@@ -162,12 +162,12 @@ replace_once(
 )
 replace_once(
 "console.info('[REDLINE] Loaded all '+models.length+' player GLB vehicles');",
-"window.REDLINE_APPLY_ALEX=city=>{for(let i=0;i<city.traffic.length;i++){const t=city.traffic[i],m=t.m;m.clear();m.add(models[(i+5)%models.length].clone(true));decorateVehicle(m)}};if(ALEX)window.REDLINE_APPLY_ALEX(ALEX);\\n  console.info('[REDLINE] Loaded all '+models.length+' player GLB vehicles');",
+"window.REDLINE_APPLY_ALEX=city=>{for(let i=0;i<city.traffic.length;i++){const t=city.traffic[i],m=t.m;m.clear();m.add(models[(i+5)%models.length].clone(true));decorateVehicle(m)}};if(ALEX)window.REDLINE_APPLY_ALEX(ALEX);\n  console.info('[REDLINE] Loaded all '+models.length+' player GLB vehicles');",
 "replace Alexandria traffic with GLB models"
 )
 replace_once(
-"ALEX.place(t);\\n    t.m.visible=",
-"ALEX.place(t);for(const w of t.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.abs(t.speed||0)*dt/.46}\\n    t.m.visible=",
+"ALEX.place(t);\n    t.m.visible=",
+"ALEX.place(t);for(const w of t.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.abs(t.speed||0)*dt/.46}\n    t.m.visible=",
 "animate Alexandria GLB traffic wheels"
 )
 replace_once(
