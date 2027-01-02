@@ -35,6 +35,7 @@ jobs:
           from pathlib import Path
 
           html = Path("REDLINE-X-EGYPT-WORLD-v35.html").read_text(encoding="utf-8")
+          subprocess.run(["node", "--check", "redline-vehicle-models.js"], check=True)
           blocks = re.findall(r'<script([^>]*)>(.*?)</script>', html, flags=re.I | re.S)
           inline = [(attrs, code) for attrs, code in blocks if code.strip() and "importmap" not in attrs.lower()]
           if not inline:
@@ -48,6 +49,10 @@ jobs:
 
           manifest = json.loads(Path("assets/vehicles/vehicle-manifest.json").read_text(encoding="utf-8"))
           vehicles = manifest.get("vehicles", [])
+          if not manifest.get("sourceOfTruth"):
+              raise SystemExit("Vehicle manifest must be marked as the source of truth")
+          if "vehicle-manifest.json" not in html:
+              raise SystemExit("Main game HTML is not connected to the central vehicle manifest")
           if len(vehicles) != 9:
               raise SystemExit(f"Expected 9 registered GLB vehicles, found {len(vehicles)}")
           slots = [vehicle.get("slot") for vehicle in vehicles]
