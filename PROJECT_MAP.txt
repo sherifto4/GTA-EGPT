@@ -431,10 +431,7 @@ Documented branch: vehicle-glb-assets
 The vehicle integration workflow run inspected on 2027-01-02 completed successfully,
 including its JavaScript/manifest/GLB validation and integration commit. Architecture-validation
 workflow run #9 passed its full job. GitHub Pages remains a separate failing workflow (run #55);
-
-The main branch was not modified by the vehicle-registry work documented here.
-The Pages deployment status must be checked independently; a previous Pages workflow
-failure was observed during this work, so do not assume the current branch is published.
+the deployment must not be assumed published. The main branch was not modified by this work.
 
 No claim is made here that:
 - the game was manually tested on Android,
