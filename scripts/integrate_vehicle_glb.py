@@ -93,7 +93,7 @@ new_loader = r'''async function loadCairoCars(){
     const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());
     model.position.set(-center.x,-bounds.min.y,-center.z);
     const root=new THREE.Group();root.add(model);root.scale.setScalar(entry.targetLength/Math.max(size.x,size.z));
-    decorateVehicle(root);models.push(root);
+    decorateVehicle(root);models[i]=root;
   }
   // One active player root; the nine source models are shared as immutable templates.
   const first=entries[0];
@@ -104,6 +104,8 @@ new_loader = r'''async function loadCairoCars(){
   FLEET.models=models;FLEET.decorate=decorateVehicle;
   if(carMesh){scene.remove(carMesh);carMesh.geometry.dispose();carMesh=null}
   refreshPlayerCarButton();syncPartButtons();
+  window.REDLINE_APPLY_ALEX=city=>{for(let i=0;i<city.traffic.length;i++){const entry=entries[(i+5)%entries.length],t=city.traffic[i],m=t.m;m.clear();m.add(models[entry.slot].clone(true));decorateVehicle(m)}};
+  if(ALEX)window.REDLINE_APPLY_ALEX(ALEX);
   console.info('[REDLINE] Loaded '+entries.length+' enabled GLB vehicles from vehicle-manifest.json');
 }
 '''
