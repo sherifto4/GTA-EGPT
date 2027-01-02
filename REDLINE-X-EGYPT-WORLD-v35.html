@@ -3284,7 +3284,7 @@ function tickTraffic(dt){
   AI.update(dt,{x:fx,z:fz,radius:driving?340:clamp(sph.r*1.2,340,800),player:driving?player:null,dynamic:dyn,ground:groundAI,draw:0});
   vehicleManager.sync(AI.cars,dt,fx,fz,driving?320:Math.max(420,sph.r*1.6));
   if(FLEET){for(const p of PAINTS)p.envMapIntensity=night?.35:1.4;
-   for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);
+   for(const f of FLEET){const c=f.ai;if(!c){f.m.visible=false;continue}f.m.position.set(c.x,c.dy,c.z);f.m.rotation.order='YXZ';f.m.rotation.set(c.rx,c.h,c.rz);for(const w of f.m.userData.wheelParts||[]){w.node.rotation.copy(w.base);w.node.rotation.x+=Math.max(0,c.v||0)*dt/.46;if(w.front)w.node.rotation.y=(c.turn?.t||0)*.35}
     f.m.visible=driving?Math.hypot(c.x-player.x,c.z-player.z)<220:sph.r<2000}}
   if(ALEX)for(const t of ALEX.traffic)t.m.visible=false;
  }catch(e){console.error(e);aiFailed=true;AI=null}
@@ -3482,7 +3482,7 @@ function tickCockpit(){
     gauge.innerHTML='<b>'+kmh+'</b><small>كم/س</small><em>'+g+(car.surf===SURF.sand?' · رمل':'')+'</em>';
     gauge.style.setProperty('--a',Math.min(kmh/220,1)*270+'deg')}
   document.body.classList.toggle('driving',driving);
-  near=findCar();enter.style.display=near?'block':'none'}
+  near=findCar();enter.style.display=near?'block':'none';syncPartButtons()}
 const camBtn=button('الكاميرا: خلفية',()=>{car.cockpit=!car.cockpit;camBtn.textContent='الكاميرا: '+(car.cockpit?'داخلية':'خلفية')});
 const gearBtn=button('ناقل: أوتوماتيك',()=>{car.manual=!car.manual;if(car.gear<1)car.gear=1;gearBtn.textContent='ناقل: '+(car.manual?'يدوي':'أوتوماتيك')});
 const up=button('غيار +',()=>{if(car.gear<0){if(Math.abs(player.speed)<1)car.gear=1}else car.gear=Math.min(5,car.gear+1)});
@@ -3496,7 +3496,8 @@ full.onclick=()=>{const d=document.documentElement;
   if(document.fullscreenElement)document.exitFullscreen();
   else if(d.requestFullscreen)d.requestFullscreen().catch(()=>{full.textContent='افتح الملف في Chrome'});
   else full.textContent='افتح الملف في Chrome'};
-ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);
+ctrl.append(exit,camBtn,gearBtn,fix,full,dn,up);\nconst partButtons={};\nfor(const [part,label] of [['doors','الأبواب'],['hood','الكبوت'],['trunk','الشنطة']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const v=carList[carI],state=v.userData.partState||(v.userData.partState={});state[part]=!state[part];v.userData.setPart?.(part,state[part])};partButtons[part]=b;ctrl.appendChild(b)}\nfunction syncPartButtons(){const v=carList[carI];for(const part of Object.keys(partButtons))partButtons[part].style.display=v?.userData.vehicleParts?.[part]?.length?'':'none'}
+const partButtons=[['الأبواب','doors'],['الكبوت','hood'],['الشنطة','trunk']].map(([label,part])=>{let open=false;const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const k=carList[carI],ok=k?.userData?.setPart?.(part,!open);if(ok)open=!open;else b.textContent=label+' · غير متاح'};ctrl.appendChild(b);return b});
 addEventListener('resize',()=>{for(const k in ctl)ctl[k]=false});
 addEventListener('i18n:change',()=>scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const x of [m.map,m.emissiveMap])if(x&&I18N.isText(x.image))x.needsUpdate=true}));
 $('pUp').innerHTML='<span>بنزين</span>';$('pDown').innerHTML='<span>فرامل</span>';
