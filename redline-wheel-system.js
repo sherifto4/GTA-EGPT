@@ -1,6 +1,6 @@
 /* REDLINE-X shared GLB wheel rig. Visual articulation consumes signed vehicle speed and steering input. */
 export function wheelSpinDelta(speed,dt,radius,axisSign=1){
- if(!Number.isFinite(speed)||!Number.isFinite(dt)||dt<=0||!Number.isFinite(radius)||radius<=0)return 0;
+ if(!Number.isFinite(speed)||speed===0||!Number.isFinite(dt)||dt<=0||!Number.isFinite(radius)||radius<=0)return 0;
  return -(axisSign<0?-1:1)*speed*dt/radius;
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
