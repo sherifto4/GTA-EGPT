@@ -2,7 +2,7 @@ name: Publish REDLINE-X-EGYPT-WORLD
 
 on:
   push:
-    branches: [main]
+    branches: [main, vehicle-glb-assets]
   workflow_dispatch:
 
 permissions:
