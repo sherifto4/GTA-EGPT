@@ -8,7 +8,7 @@ on:
       - 'scripts/integrate_vehicle_glb.py'
       - '.github/workflows/vehicle-glb-integration.yml'
 concurrency:
-  group: glb-vehicle-integration
+  group: glb-vehicle-registry-v2
   cancel-in-progress: true
 permissions:
   contents: write
